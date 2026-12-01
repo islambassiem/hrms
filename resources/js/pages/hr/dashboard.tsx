@@ -1,22 +1,44 @@
-import { dashboard } from '@/routes';
-import { Head } from '@inertiajs/react';
-const Dashboard = () => {
+import { Head, router } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
+
+import { HRPersonnelDashboard } from '@/components/hr/hr-personnel-dashboard';
+import { dashboard } from '@/routes/hr';
+import type {
+    HRCompanyScopeOption,
+    HRDashboardPageProps,
+} from '@/types/hr-dashboard';
+
+export default function Dashboard({
+    hrDashboard = null,
+}: HRDashboardPageProps) {
+    const { t } = useTranslation();
+
+    const changeCompanyScope = (scope: HRCompanyScopeOption) => {
+        router.get(
+            dashboard.url(),
+            scope.kind === 'entity' ? { entity_id: scope.entityId } : {},
+            {
+                preserveScroll: true,
+                replace: true,
+            },
+        );
+    };
+
     return (
         <>
-            <Head title="HR Dashboard" />
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
-                HR Dashboard
-            </div>
+            <Head title={t('HR Personnel Dashboard')} />
+            <HRPersonnelDashboard
+                data={hrDashboard}
+                onCompanyScopeChange={changeCompanyScope}
+            />
         </>
     );
-};
-
-export default Dashboard;
+}
 
 Dashboard.layout = {
     breadcrumbs: [
         {
-            title: 'Dashboard',
+            title: 'HR Dashboard',
             href: dashboard(),
         },
     ],
