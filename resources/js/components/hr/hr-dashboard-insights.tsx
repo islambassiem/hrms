@@ -7,8 +7,12 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import {
+    HRCompanyComparisonChart,
+    HRRequestsBreakdownChart,
+} from '@/components/hr/hr-dashboard-insight-charts';
 import type {
-    HRCompanyComparisonItem,
+    HRDashboardCompanyComparison,
     HRDashboardList,
     HRRecentQualification,
     HRRequestsBreakdownItem,
@@ -166,6 +170,11 @@ function RequestsBreakdownCard({
     data: HRDashboardList<HRRequestsBreakdownItem> | null;
 }) {
     const { t } = useTranslation();
+    const hasRequestActivity =
+        data?.status === 'available' &&
+        data.items.some(
+            (item) => item.pendingCount > 0 || item.completedCount > 0,
+        );
 
     return (
         <Card className="border-border/80 bg-sidebar shadow-xs">
@@ -180,63 +189,66 @@ function RequestsBreakdownCard({
                     <p className="text-muted-foreground rounded-md border border-dashed p-5 text-sm">
                         {t('Request breakdown data is not available yet.')}
                     </p>
-                ) : data.items.length === 0 ? (
+                ) : !hasRequestActivity ? (
                     <p className="text-muted-foreground rounded-md border border-dashed p-5 text-sm">
                         {t('No request breakdown data for this scope.')}
                     </p>
                 ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full min-w-80 text-start text-sm">
-                            <caption className="sr-only">
-                                {t('Requests by category')}
-                            </caption>
-                            <thead className="text-muted-foreground border-border border-b text-xs uppercase">
-                                <tr>
-                                    <th
-                                        className="px-3 py-2 font-medium"
-                                        scope="col"
-                                    >
-                                        {t('Request type')}
-                                    </th>
-                                    <th
-                                        className="px-3 py-2 text-end font-medium"
-                                        scope="col"
-                                    >
-                                        {t('Pending')}
-                                    </th>
-                                    <th
-                                        className="px-3 py-2 text-end font-medium"
-                                        scope="col"
-                                    >
-                                        {t('Completed')}
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {data.items.map((item) => (
-                                    <tr
-                                        key={item.requestType}
-                                        className="border-border border-b last:border-0"
-                                    >
+                    <>
+                        <HRRequestsBreakdownChart items={data.items} />
+                        <div className="overflow-x-auto">
+                            <table className="w-full min-w-80 text-start text-sm">
+                                <caption className="sr-only">
+                                    {t('Requests by category')}
+                                </caption>
+                                <thead className="text-muted-foreground border-border border-b text-xs uppercase">
+                                    <tr>
                                         <th
-                                            className="text-foreground px-3 py-3 text-start font-medium"
-                                            scope="row"
+                                            className="px-3 py-2 font-medium"
+                                            scope="col"
                                         >
-                                            <RequestTypeName
-                                                type={item.requestType}
-                                            />
+                                            {t('Request type')}
                                         </th>
-                                        <td className="text-foreground px-3 py-3 text-end tabular-nums">
-                                            {item.pendingCount}
-                                        </td>
-                                        <td className="text-foreground px-3 py-3 text-end tabular-nums">
-                                            {item.completedCount}
-                                        </td>
+                                        <th
+                                            className="px-3 py-2 text-end font-medium"
+                                            scope="col"
+                                        >
+                                            {t('Pending')}
+                                        </th>
+                                        <th
+                                            className="px-3 py-2 text-end font-medium"
+                                            scope="col"
+                                        >
+                                            {t('Completed')}
+                                        </th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                                </thead>
+                                <tbody>
+                                    {data.items.map((item) => (
+                                        <tr
+                                            key={item.requestType}
+                                            className="border-border border-b last:border-0"
+                                        >
+                                            <th
+                                                className="text-foreground px-3 py-3 text-start font-medium"
+                                                scope="row"
+                                            >
+                                                <RequestTypeName
+                                                    type={item.requestType}
+                                                />
+                                            </th>
+                                            <td className="text-foreground px-3 py-3 text-end tabular-nums">
+                                                {item.pendingCount}
+                                            </td>
+                                            <td className="text-foreground px-3 py-3 text-end tabular-nums">
+                                                {item.completedCount}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </>
                 )}
             </CardContent>
         </Card>
@@ -246,16 +258,28 @@ function RequestsBreakdownCard({
 function CompanyComparisonCard({
     data,
 }: {
-    data: HRDashboardList<HRCompanyComparisonItem> | null;
+    data: HRDashboardCompanyComparison | null;
 }) {
     const { t } = useTranslation();
+    const isSingleCompanySummary =
+        data?.status === 'available' && data.presentation === 'summary';
 
     return (
         <Card className="border-border/80 bg-sidebar shadow-xs">
             <CardHeader>
-                <CardTitle>{t('Sub-Company Comparison')}</CardTitle>
+                <CardTitle>
+                    {t(
+                        isSingleCompanySummary
+                            ? 'Selected Company Summary'
+                            : 'Sub-Company Comparison',
+                    )}
+                </CardTitle>
                 <CardDescription>
-                    {t('Workforce and current request activity by company.')}
+                    {t(
+                        isSingleCompanySummary
+                            ? 'Workforce and current request activity for the selected company.'
+                            : 'Workforce and current request activity by company.',
+                    )}
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -268,67 +292,70 @@ function CompanyComparisonCard({
                         {t('No company comparison data for this scope.')}
                     </p>
                 ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full min-w-[34rem] text-start text-sm">
-                            <caption className="sr-only">
-                                {t(
-                                    'Employee and request comparison by company',
-                                )}
-                            </caption>
-                            <thead className="text-muted-foreground border-border border-b text-xs uppercase">
-                                <tr>
-                                    <th
-                                        className="px-3 py-2 font-medium"
-                                        scope="col"
-                                    >
-                                        {t('Sub-Company')}
-                                    </th>
-                                    <th
-                                        className="px-3 py-2 text-end font-medium"
-                                        scope="col"
-                                    >
-                                        {t('Active employees')}
-                                    </th>
-                                    <th
-                                        className="px-3 py-2 text-end font-medium"
-                                        scope="col"
-                                    >
-                                        {t('Pending requests')}
-                                    </th>
-                                    <th
-                                        className="px-3 py-2 text-end font-medium"
-                                        scope="col"
-                                    >
-                                        {t('Away today')}
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {data.items.map((item) => (
-                                    <tr
-                                        key={item.companyId}
-                                        className="border-border border-b last:border-0"
-                                    >
+                    <>
+                        <HRCompanyComparisonChart items={data.items} />
+                        <div className="overflow-x-auto">
+                            <table className="w-full min-w-[34rem] text-start text-sm">
+                                <caption className="sr-only">
+                                    {t(
+                                        'Employee and request comparison by company',
+                                    )}
+                                </caption>
+                                <thead className="text-muted-foreground border-border border-b text-xs uppercase">
+                                    <tr>
                                         <th
-                                            className="text-foreground max-w-56 truncate px-3 py-3 text-start font-medium"
-                                            scope="row"
+                                            className="px-3 py-2 font-medium"
+                                            scope="col"
                                         >
-                                            {item.companyName}
+                                            {t('Sub-Company')}
                                         </th>
-                                        <td className="text-foreground px-3 py-3 text-end tabular-nums">
-                                            {item.activeEmployees}
-                                        </td>
-                                        <td className="text-foreground px-3 py-3 text-end tabular-nums">
-                                            {item.pendingRequests}
-                                        </td>
-                                        <td className="text-foreground px-3 py-3 text-end tabular-nums">
-                                            {item.employeesAwayToday}
-                                        </td>
+                                        <th
+                                            className="px-3 py-2 text-end font-medium"
+                                            scope="col"
+                                        >
+                                            {t('Active employees')}
+                                        </th>
+                                        <th
+                                            className="px-3 py-2 text-end font-medium"
+                                            scope="col"
+                                        >
+                                            {t('Pending requests')}
+                                        </th>
+                                        <th
+                                            className="px-3 py-2 text-end font-medium"
+                                            scope="col"
+                                        >
+                                            {t('Away today')}
+                                        </th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                                </thead>
+                                <tbody>
+                                    {data.items.map((item) => (
+                                        <tr
+                                            key={item.companyId}
+                                            className="border-border border-b last:border-0"
+                                        >
+                                            <th
+                                                className="text-foreground max-w-56 truncate px-3 py-3 text-start font-medium"
+                                                scope="row"
+                                            >
+                                                {item.companyName}
+                                            </th>
+                                            <td className="text-foreground px-3 py-3 text-end tabular-nums">
+                                                {item.activeEmployees}
+                                            </td>
+                                            <td className="text-foreground px-3 py-3 text-end tabular-nums">
+                                                {item.pendingRequests}
+                                            </td>
+                                            <td className="text-foreground px-3 py-3 text-end tabular-nums">
+                                                {item.employeesAwayToday}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </>
                 )}
             </CardContent>
         </Card>
@@ -339,7 +366,7 @@ export function HRDashboardInsights({
     companyComparison,
     requestsBreakdown,
 }: {
-    companyComparison: HRDashboardList<HRCompanyComparisonItem> | null;
+    companyComparison: HRDashboardCompanyComparison | null;
     requestsBreakdown: HRDashboardList<HRRequestsBreakdownItem> | null;
 }) {
     return (

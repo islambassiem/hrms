@@ -30,7 +30,7 @@ export type HRDashboardMetrics = {
 };
 
 export type HRDashboardActionRequest = {
-    id: string;
+    id: number;
     requestType: HRDashboardRequestType;
     employeeName: string;
     companyName: string;
@@ -78,14 +78,22 @@ export type HRDashboardList<T> =
     | { status: 'available'; items: T[] }
     | { status: 'unavailable' };
 
+export type HRDashboardCompanyComparison =
+    | {
+          status: 'available';
+          presentation: 'comparison' | 'summary';
+          items: HRCompanyComparisonItem[];
+      }
+    | { status: 'unavailable' };
+
 export type HRDashboardData = {
     companyScope: HRCompanyScopeFilter;
-    metrics: HRDashboardMetrics;
-    actionCenter: HRDashboardActionCenter;
-    upcomingLeaves: HRDashboardList<HRUpcomingLeave>;
-    recentQualifications: HRDashboardList<HRRecentQualification>;
-    requestsBreakdown: HRDashboardList<HRRequestsBreakdownItem>;
-    companyComparison: HRDashboardList<HRCompanyComparisonItem>;
+    metrics: HRDashboardMetrics | null;
+    actionCenter: HRDashboardActionCenter | null;
+    upcomingLeaves: HRDashboardList<HRUpcomingLeave> | null;
+    recentQualifications: HRDashboardList<HRRecentQualification> | null;
+    requestsBreakdown: HRDashboardList<HRRequestsBreakdownItem> | null;
+    companyComparison: HRDashboardCompanyComparison | null;
 };
 
 export type HRDashboardPageProps = {

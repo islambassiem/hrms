@@ -43,7 +43,7 @@ export function HRDashboardMetricCards({
             detail:
                 metrics === null || metrics.newRequests === null
                     ? t('New request count is not available yet.')
-                    : t('Requests submitted in the selected period.'),
+                    : t('Requests submitted this week.'),
             icon: Inbox,
         },
         {

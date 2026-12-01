@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models\Qualifications;
 
 use App\Concerns\UserStamp;
+use App\Models\Employee\Employee;
 use App\Models\Lookup\Country;
 use App\Models\Lookup\EducationalSublevel;
 use App\Models\Lookup\GpaType;
@@ -59,6 +60,14 @@ final class Qualification extends Model implements HasMedia
             'is_last_qualification' => 'boolean',
             'is_authenticated' => 'boolean',
         ];
+    }
+
+    /**
+     * @return BelongsTo<Employee, $this>
+     */
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class);
     }
 
     /**

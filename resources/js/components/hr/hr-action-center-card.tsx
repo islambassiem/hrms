@@ -51,45 +51,6 @@ function formattedDate(value: string, locale: string): string {
     }).format(timestamp);
 }
 
-function RequestActions({ request }: { request: HRDashboardActionRequest }) {
-    const { t } = useTranslation();
-
-    return (
-        <div className="flex flex-wrap gap-2">
-            <Button
-                aria-label={t('Approve request from {{name}}', {
-                    name: request.employeeName,
-                })}
-                disabled
-                size="sm"
-                variant="outline"
-            >
-                {t('Approve')}
-            </Button>
-            <Button
-                aria-label={t('Reject request from {{name}}', {
-                    name: request.employeeName,
-                })}
-                disabled
-                size="sm"
-                variant="outline"
-            >
-                {t('Reject')}
-            </Button>
-            <Button
-                aria-label={t('View request from {{name}}', {
-                    name: request.employeeName,
-                })}
-                disabled
-                size="sm"
-                variant="ghost"
-            >
-                {t('View details')}
-            </Button>
-        </div>
-    );
-}
-
 function AgingBadge({ olderThan48Hours }: { olderThan48Hours: boolean }) {
     const { t } = useTranslation();
 
@@ -134,9 +95,6 @@ function RequestRow({
                     <Badge variant="outline">{request.statusLabel}</Badge>
                     <AgingBadge olderThan48Hours={request.isOlderThan48Hours} />
                 </div>
-            </td>
-            <td className="px-4 py-3 align-top">
-                <RequestActions request={request} />
             </td>
         </tr>
     );
@@ -185,9 +143,6 @@ function RequestCard({
                     <AgingBadge olderThan48Hours />
                 </div>
             ) : null}
-            <div className="border-border mt-4 border-t pt-4">
-                <RequestActions request={request} />
-            </div>
         </article>
     );
 }
@@ -209,9 +164,11 @@ export function HRActionCenterCard({
     return (
         <Card className="border-border/80 bg-sidebar shadow-xs">
             <CardHeader>
-                <CardTitle>{t('Action Center')}</CardTitle>
+                <CardTitle>{t('Pending Requests')}</CardTitle>
                 <CardDescription>
-                    {t('Review pending requests across employee services.')}
+                    {t(
+                        'An overview of pending employee requests in this scope.',
+                    )}
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -277,12 +234,6 @@ export function HRActionCenterCard({
                                         >
                                             {t('Status')}
                                         </th>
-                                        <th
-                                            className="px-4 py-3 font-medium"
-                                            scope="col"
-                                        >
-                                            {t('Quick actions')}
-                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -305,11 +256,6 @@ export function HRActionCenterCard({
                                 />
                             ))}
                         </div>
-                        <p className="text-muted-foreground text-xs">
-                            {t(
-                                'Request actions and details are not available on this dashboard yet.',
-                            )}
-                        </p>
                     </>
                 )}
             </CardContent>
