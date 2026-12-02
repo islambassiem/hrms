@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models\Employee;
 
 use App\Concerns\UserStamp;
+use App\Enums\IdentityTypeEnum;
 use App\Enums\LeaveTypeEnum;
 use App\Models\Leave\LeaveBalance;
 use App\Models\Lookup\Department;
@@ -178,6 +179,15 @@ final class Employee extends Model
     public function identifications(): HasMany
     {
         return $this->hasMany(EmployeeIdentity::class);
+    }
+
+    /**
+     * @return HasOne<EmployeeIdentity, $this>
+     */
+    public function iqama(): HasOne
+    {
+        return $this->hasOne(EmployeeIdentity::class)
+            ->where('identity_type_id', IdentityTypeEnum::IQAMA->value);
     }
 
     /**

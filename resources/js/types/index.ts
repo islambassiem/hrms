@@ -2,6 +2,7 @@ export type * from './auth';
 export type * from './employee-dashboard';
 export type * from './family-visit';
 export type * from './hr-dashboard';
+export type * from './hr-employee';
 export type * from './leave';
 export type * from './navigation';
 export type * from './qualification';

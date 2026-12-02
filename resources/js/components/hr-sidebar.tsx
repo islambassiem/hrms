@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { LayoutGrid } from 'lucide-react';
+import { LayoutGrid, UsersRound } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -13,6 +13,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes/hr';
+import { index as employees } from '@/routes/hr/employees';
 import type { NavItem } from '@/types';
 import { useTranslation } from 'react-i18next';
 
@@ -23,6 +24,11 @@ export function AppSidebar() {
             title: t('HR Dashboard'),
             href: dashboard(),
             icon: LayoutGrid,
+        },
+        {
+            title: t('Employees'),
+            href: employees(),
+            icon: UsersRound,
         },
     ];
 

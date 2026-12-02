@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\PermissionEnum;
 use App\Http\Controllers\HR\DashboardController;
+use App\Http\Controllers\HR\EmployeeController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('hr')
@@ -11,4 +12,6 @@ Route::prefix('hr')
     ->middleware(['auth', 'can:'.PermissionEnum::HR_PAGE->value])
     ->group(function (): void {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/employees', [EmployeeController::class, 'index'])
+            ->name('employees.index');
     });
