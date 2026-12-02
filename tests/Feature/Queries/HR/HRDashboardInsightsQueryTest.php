@@ -166,6 +166,7 @@ test('the HR dashboard insight counts use terminal statuses and preserve Entity 
             'end_date' => $now->addDay()->toDateString(),
         ]);
     }
+
     ShortLeaveRequest::factory()->create([
         'employee_id' => $employeeAtEntityA->id,
         'status' => WorkflowActionEnum::PENDING->value,
@@ -180,6 +181,7 @@ test('the HR dashboard insight counts use terminal statuses and preserve Entity 
             'status' => $status->value,
         ]);
     }
+
     Letter::factory()->create([
         'employee_id' => $employeeAtEntityA->id,
         'status' => LetterStatusEnum::PENDING,

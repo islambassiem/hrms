@@ -62,7 +62,7 @@ final readonly class HRDashboardInsightsQuery
             ->where('status', WorkflowActionEnum::APPROVED->value)
             ->whereDate('start_date', '>=', $now->toDateString())
             ->whereDate('start_date', '<=', $now->addDays(7)->toDateString())
-            ->orderBy('start_date')
+            ->oldest('start_date')
             ->orderBy('id')
             ->limit(5)
             ->get()
@@ -86,7 +86,7 @@ final readonly class HRDashboardInsightsQuery
                 'major',
             ])
             ->whereIn('employee_id', $this->employeeScope->activeEmployeeIds($filters))
-            ->orderByDesc('updated_at')
+            ->latest('updated_at')
             ->orderByDesc('id')
             ->limit(5)
             ->get()
@@ -279,9 +279,7 @@ final readonly class HRDashboardInsightsQuery
         $company = $employee?->department;
         $leaveType = $leave->leaveType;
 
-        if (! $employee instanceof Employee || ! $company instanceof Department || ! $leaveType instanceof LeaveType) {
-            throw new LogicException('An upcoming Leave requires an Employee, Entity Department, and Leave Type.');
-        }
+        throw_if(! $employee instanceof Employee || ! $company instanceof Department || ! $leaveType instanceof LeaveType, LogicException::class, 'An upcoming Leave requires an Employee, Entity Department, and Leave Type.');
 
         return new HRDashboardUpcomingLeaveData(
             id: $leave->id,
@@ -300,17 +298,13 @@ final readonly class HRDashboardInsightsQuery
         $degree = $qualification->scientificDegree;
         $major = $qualification->major;
 
-        if (! $employee instanceof Employee || ! $company instanceof Department) {
-            throw new LogicException('A qualification update requires an Employee and Entity Department.');
-        }
+        throw_if(! $employee instanceof Employee || ! $company instanceof Department, LogicException::class, 'A qualification update requires an Employee and Entity Department.');
 
         $qualificationName = $degree instanceof ScientificDegree
             ? $degree->name
             : ($major instanceof Speciality ? $major->name : null);
 
-        if (! is_string($qualificationName)) {
-            throw new LogicException('A qualification update requires a scientific degree or major.');
-        }
+        throw_unless(is_string($qualificationName), LogicException::class, 'A qualification update requires a scientific degree or major.');
 
         return new HRDashboardRecentQualificationData(
             id: $qualification->id,

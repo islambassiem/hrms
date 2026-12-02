@@ -35,7 +35,7 @@ class EmployeeQualificationsQuery
         return Qualification::query()
             ->with(self::resourceRelations())
             ->when(
-                $employee !== null,
+                $employee instanceof Employee,
                 fn ($query) => $query->where('employee_id', $employee?->id),
             )
             ->latest('graduation_date')

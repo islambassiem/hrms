@@ -159,19 +159,13 @@ final readonly class HRDashboardActionCenterQuery
         ?CarbonInterface $submittedAt,
         CarbonImmutable $now,
     ): HRDashboardActionRequestData {
-        if (! $employee instanceof Employee) {
-            throw new LogicException('The HR Action Center request requires an Employee.');
-        }
+        throw_unless($employee instanceof Employee, LogicException::class, 'The HR Action Center request requires an Employee.');
 
         $company = $employee->department;
 
-        if (! $company instanceof Department) {
-            throw new LogicException('The HR Action Center request requires an Employee Department.');
-        }
+        throw_unless($company instanceof Department, LogicException::class, 'The HR Action Center request requires an Employee Department.');
 
-        if (! $submittedAt instanceof CarbonInterface) {
-            throw new LogicException('The HR Action Center request requires a submission timestamp.');
-        }
+        throw_unless($submittedAt instanceof CarbonInterface, LogicException::class, 'The HR Action Center request requires a submission timestamp.');
 
         $submittedAt = CarbonImmutable::instance($submittedAt);
 

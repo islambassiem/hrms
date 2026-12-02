@@ -98,9 +98,7 @@ final class HRDashboardResource extends JsonResource
     {
         $label = __('All Companies');
 
-        if (! is_string($label)) {
-            throw new LogicException('The All Companies translation must be a string.');
-        }
+        throw_unless(\is_string($label), LogicException::class, 'The All Companies translation must be a string.');
 
         return $label;
     }

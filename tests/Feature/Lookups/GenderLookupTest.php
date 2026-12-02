@@ -6,20 +6,20 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
-it('returns genders from database when the cache is clear', function () {
+it('returns genders from database when the cache is clear', function (): void {
     Gender::factory()->count(2)->create();
     $genders = Gender::query()->get();
 
     $queries = [];
 
-    DB::listen(function (QueryExecuted $query) use (&$queries) {
+    DB::listen(function (QueryExecuted $query) use (&$queries): void {
         $queries[] = $query->sql;
     });
 
     $result = resolve(GenderLookup::class)->get();
 
     $genderQueries = collect($queries)
-        ->filter(fn (string $sql) => str_contains(
+        ->filter(fn (string $sql): bool => str_contains(
             strtolower($sql),
             'genders'
         ));
@@ -28,7 +28,7 @@ it('returns genders from database when the cache is clear', function () {
         ->and($genderQueries)->toHaveCount(1);
 });
 
-it('returns genders from cache without querying database', function () {
+it('returns genders from cache without querying database', function (): void {
     Gender::factory()->count(2)->create();
 
     $genders = Gender::query()->get();
@@ -37,14 +37,14 @@ it('returns genders from cache without querying database', function () {
 
     $queries = [];
 
-    DB::listen(function (QueryExecuted $query) use (&$queries) {
+    DB::listen(function (QueryExecuted $query) use (&$queries): void {
         $queries[] = $query->sql;
     });
 
     $result = resolve(GenderLookup::class)->get();
 
     $genderQueries = collect($queries)
-        ->filter(fn (string $sql) => str_contains(
+        ->filter(fn (string $sql): bool => str_contains(
             strtolower($sql),
             'genders'
         ));
@@ -53,7 +53,7 @@ it('returns genders from cache without querying database', function () {
         ->and($genderQueries)->toBeEmpty();
 });
 
-it('clears the genders cache when a gender is created', function () {
+it('clears the genders cache when a gender is created', function (): void {
     resolve(GenderLookup::class)->get();
 
     Gender::factory()->create();
@@ -61,7 +61,7 @@ it('clears the genders cache when a gender is created', function () {
     expect(Cache::has('genders'))->toBeFalse();
 });
 
-it('clears the genders cache when a gender is updated', function () {
+it('clears the genders cache when a gender is updated', function (): void {
     resolve(GenderLookup::class)->get();
     $gender = Gender::factory()->create();
     $gender->update(['name_en' => 'Updated Gender']);
@@ -69,7 +69,7 @@ it('clears the genders cache when a gender is updated', function () {
     expect(Cache::has('genders'))->toBeFalse();
 });
 
-it('clears the genders cache when a gender is deleted', function () {
+it('clears the genders cache when a gender is deleted', function (): void {
     resolve(GenderLookup::class)->get();
     $gender = Gender::factory()->create();
 
@@ -78,7 +78,7 @@ it('clears the genders cache when a gender is deleted', function () {
     expect(Cache::has('genders'))->toBeFalse();
 });
 
-it('refreshes the genders cache after a gender is created', function () {
+it('refreshes the genders cache after a gender is created', function (): void {
     $gender = Gender::factory()->create();
     $lookup = resolve(GenderLookup::class);
 
