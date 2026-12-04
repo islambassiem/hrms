@@ -22,7 +22,6 @@ beforeAll(function (): void {
     final class MediaTestModel extends Model implements HasMedia
     {
         use HasFactory;
-        use HasFactory;
         use InteractsWithMedia;
     }
 });

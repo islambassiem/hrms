@@ -1,11 +1,12 @@
 <?php
 
 use App\Data\Leave\LeaveRequestFiltersData;
+use App\Enums\OrganizationalUnitTypeEnum;
 use App\Models\Employee\Employee;
 use App\Models\Leave\LeaveRequest;
-use App\Models\Lookup\Department;
 use App\Models\Lookup\Gender;
 use App\Models\Lookup\LeaveType;
+use App\Models\Lookup\OrganizationalUnit;
 use App\Queries\Leave\LeaveRequestQuery;
 use Carbon\CarbonImmutable;
 
@@ -94,8 +95,8 @@ it('filters leave requests by leave types', function (): void {
 });
 
 it('filters leave requests by department', function (): void {
-    $department1 = Department::factory()->create();
-    $department2 = Department::factory()->create();
+    $department1 = OrganizationalUnit::factory()->create(['type' => OrganizationalUnitTypeEnum::DEPARTMENT->value]);
+    $department2 = OrganizationalUnit::factory()->create(['type' => OrganizationalUnitTypeEnum::DEPARTMENT->value]);
 
     $employee1 = Employee::factory()->create([
         'department_id' => $department1->id,
@@ -227,7 +228,7 @@ it('filters leave requests until an end date', function (): void {
 });
 
 it('combines multiple filters', function (): void {
-    $department = Department::factory()->create();
+    $department = OrganizationalUnit::factory()->create(['type' => OrganizationalUnitTypeEnum::DEPARTMENT->value]);
     $gender = Gender::factory()->create();
 
     $employee = Employee::factory()->create([

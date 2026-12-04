@@ -6,9 +6,9 @@ namespace App\Http\Resources\Head;
 
 use App\Models\Employee\Employee;
 use App\Models\Employee\EmployeeJobTitle;
-use App\Models\Lookup\Department;
 use App\Models\Lookup\Gender;
 use App\Models\Lookup\JobTitle;
+use App\Models\Lookup\OrganizationalUnit;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -25,7 +25,7 @@ final class DepartmentHeadEmployeeDetailsResource extends JsonResource
         /** @var Gender|null $gender */
         $gender = $this->gender;
 
-        /** @var Department|null $department */
+        /** @var OrganizationalUnit|null $department */
         $department = $this->department;
 
         /** @var EmployeeJobTitle|null $currentJobTitle */

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\HR;
 
-use App\Enums\DepartmentTypeEnum;
 use App\Enums\PermissionEnum;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
@@ -27,11 +26,10 @@ final class IndexHREmployeesRequest extends FormRequest
             'entity_ids' => ['sometimes', 'array'],
             'entity_ids.*' => [
                 'integer',
-                Rule::exists('lookup_departments', 'id')
-                    ->where('type', DepartmentTypeEnum::ENTITY->value),
+                Rule::exists('organizations', 'id'),
             ],
             'department_ids' => ['sometimes', 'array'],
-            'department_ids.*' => ['integer', Rule::exists('lookup_departments', 'id')],
+            'department_ids.*' => ['integer', Rule::exists('organizations', 'id')],
             'gender_ids' => ['sometimes', 'array'],
             'gender_ids.*' => ['integer', Rule::exists('lookup_genders', 'id')],
             'category_ids' => ['sometimes', 'array'],

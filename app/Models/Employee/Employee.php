@@ -7,9 +7,10 @@ namespace App\Models\Employee;
 use App\Concerns\UserStamp;
 use App\Enums\IdentityTypeEnum;
 use App\Enums\LeaveTypeEnum;
+use App\Enums\OrganizationalUnitTypeEnum;
 use App\Models\Leave\LeaveBalance;
-use App\Models\Lookup\Department;
 use App\Models\Lookup\Gender;
+use App\Models\Lookup\OrganizationalUnit;
 use App\Models\Payroll\Salary\EmployeeSalaryRevision;
 use App\Models\Qualifications\Qualification;
 use App\Models\User;
@@ -149,11 +150,12 @@ final class Employee extends Model
     }
 
     /**
-     * @return BelongsTo<Department, $this>
+     * @return BelongsTo<OrganizationalUnit, $this>
      */
     public function department(): BelongsTo
     {
-        return $this->belongsTo(Department::class);
+        return $this->belongsTo(OrganizationalUnit::class, 'department_id')
+            ->where('type', OrganizationalUnitTypeEnum::DEPARTMENT->value);
     }
 
     /**

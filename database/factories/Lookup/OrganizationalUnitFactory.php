@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Database\Factories\Lookup;
 
-use App\Enums\DepartmentTypeEnum;
-use App\Models\Lookup\Department;
+use App\Enums\OrganizationalUnitTypeEnum;
+use App\Models\Lookup\OrganizationalUnit;
 use App\Services\LookupFactory;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Department>
+ * @extends Factory<OrganizationalUnit>
  */
-class DepartmentFactory extends Factory
+class OrganizationalUnitFactory extends Factory
 {
     /**
      * Define the model's default state.
@@ -23,7 +23,7 @@ class DepartmentFactory extends Factory
     {
         return [
             ...LookupFactory::run(),
-            'type' => fake()->randomElement(DepartmentTypeEnum::cases()),
+            'type' => fake()->randomElement(OrganizationalUnitTypeEnum::cases()),
             'is_active' => fake()->boolean(),
             'parent_id' => null,
             'head_id' => null,

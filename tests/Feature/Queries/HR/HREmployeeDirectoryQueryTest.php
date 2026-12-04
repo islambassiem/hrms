@@ -3,16 +3,16 @@
 declare(strict_types=1);
 
 use App\Data\HR\HREmployeeDirectoryFiltersData;
-use App\Enums\DepartmentTypeEnum;
 use App\Enums\IdentityTypeEnum;
+use App\Enums\OrganizationalUnitTypeEnum;
 use App\Models\Employee\Employee;
 use App\Models\Employee\EmployeeIdentity;
 use App\Models\Employee\EmployeeOrganization;
 use App\Models\Lookup\Category;
 use App\Models\Lookup\Country;
-use App\Models\Lookup\Department;
 use App\Models\Lookup\Gender;
 use App\Models\Lookup\IdentityType;
+use App\Models\Lookup\OrganizationalUnit;
 use App\Models\Lookup\ScientificDegree;
 use App\Models\Organization\Organization;
 use App\Models\Qualifications\Qualification;
@@ -20,7 +20,11 @@ use App\Queries\HR\HREmployeeDirectoryQuery;
 use Carbon\CarbonImmutable;
 
 test('HR directory query applies direct Employee filters and eager loads directory relations', function (): void {
-    $entity = Department::factory()->create(['type' => DepartmentTypeEnum::ENTITY->value]);
+    $entity = Organization::factory()->create();
+    $department = OrganizationalUnit::factory()->create([
+        'organization_id' => $entity->id,
+        'type' => OrganizationalUnitTypeEnum::DEPARTMENT->value,
+    ]);
     $gender = Gender::factory()->create();
     $category = Category::factory()->create();
     $nationality = Country::factory()->create(['is_active' => true]);
@@ -28,7 +32,7 @@ test('HR directory query applies direct Employee filters and eager loads directo
     $sponsorship = Organization::factory()->create();
     $employee = Employee::factory()->create([
         'category_id' => $category->id,
-        'department_id' => $entity->id,
+        'department_id' => $department->id,
         'employee_code' => 'HR-0001',
         'first_name_en' => 'Amal',
         'gender_id' => $gender->id,
@@ -147,8 +151,11 @@ test('HR directory query filters Sponsorship through only the current organizati
 });
 
 test('HR directory query treats Entity and Department selections as one direct department scope', function (): void {
-    $entity = Department::factory()->create(['type' => DepartmentTypeEnum::ENTITY->value]);
-    $department = Department::factory()->create(['type' => DepartmentTypeEnum::DEPARTMENT->value]);
+    $entity = Organization::factory()->create();
+    $department = OrganizationalUnit::factory()->create([
+        'organization_id' => $entity->id,
+        'type' => OrganizationalUnitTypeEnum::DEPARTMENT->value,
+    ]);
     $entityEmployee = Employee::factory()->create([
         'department_id' => $entity->id,
         'employee_code' => 'HR-0001',

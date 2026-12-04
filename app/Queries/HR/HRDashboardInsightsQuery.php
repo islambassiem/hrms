@@ -16,8 +16,8 @@ use App\Enums\VisaStatusEnum;
 use App\Enums\WorkflowActionEnum;
 use App\Models\Employee\Employee;
 use App\Models\Leave\LeaveRequest;
-use App\Models\Lookup\Department;
 use App\Models\Lookup\LeaveType;
+use App\Models\Lookup\OrganizationalUnit;
 use App\Models\Lookup\ScientificDegree;
 use App\Models\Lookup\Speciality;
 use App\Models\Qualifications\Qualification;
@@ -143,10 +143,10 @@ final readonly class HRDashboardInsightsQuery
             ->entities()
             ->when(
                 $filters->entityId,
-                static fn (Builder $query, int $entityId): Builder => $query->whereKey($entityId),
+                static fn ($query): Builder => $query->where('id', $filters->entityId),
             )
             ->get()
-            ->map(function (Department $entity) use ($now): HRDashboardCompanyComparisonData {
+            ->map(function ($entity) use ($now): HRDashboardCompanyComparisonData {
                 $entityFilters = new HRDashboardFiltersData(entityId: $entity->id);
 
                 return new HRDashboardCompanyComparisonData(
@@ -279,7 +279,7 @@ final readonly class HRDashboardInsightsQuery
         $company = $employee?->department;
         $leaveType = $leave->leaveType;
 
-        throw_if(! $employee instanceof Employee || ! $company instanceof Department || ! $leaveType instanceof LeaveType, LogicException::class, 'An upcoming Leave requires an Employee, Entity Department, and Leave Type.');
+        throw_if(! $employee instanceof Employee || ! $company instanceof OrganizationalUnit || ! $leaveType instanceof LeaveType, LogicException::class, 'An upcoming Leave requires an Employee, Entity Department, and Leave Type.');
 
         return new HRDashboardUpcomingLeaveData(
             id: $leave->id,
@@ -298,7 +298,7 @@ final readonly class HRDashboardInsightsQuery
         $degree = $qualification->scientificDegree;
         $major = $qualification->major;
 
-        throw_if(! $employee instanceof Employee || ! $company instanceof Department, LogicException::class, 'A qualification update requires an Employee and Entity Department.');
+        throw_if(! $employee instanceof Employee || ! $company instanceof OrganizationalUnit, LogicException::class, 'A qualification update requires an Employee and Entity Department.');
 
         $qualificationName = $degree instanceof ScientificDegree
             ? $degree->name

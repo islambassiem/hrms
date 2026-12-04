@@ -6,8 +6,8 @@ namespace App\Http\Resources\HR;
 
 use App\Models\Employee\Employee;
 use App\Models\Employee\EmployeeIdentity;
-use App\Models\Lookup\Department;
 use App\Models\Lookup\Gender;
+use App\Models\Lookup\OrganizationalUnit;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Str;
@@ -20,7 +20,7 @@ final class HREmployeeDirectoryResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
-        /** @var Department|null $department */
+        /** @var OrganizationalUnit|null $department */
         $department = $this->department;
 
         /** @var Gender|null $gender */
@@ -40,7 +40,7 @@ final class HREmployeeDirectoryResource extends JsonResource
                 'id' => $gender->id,
                 'name' => $gender->name,
             ] : null,
-            'department' => $department instanceof Department ? [
+            'department' => $department instanceof OrganizationalUnit ? [
                 'id' => $department->id,
                 'name' => $department->name,
             ] : null,

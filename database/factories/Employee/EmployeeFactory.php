@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Database\Factories\Employee;
 
+use App\Enums\OrganizationalUnitTypeEnum;
 use App\Models\Employee\Employee;
 use App\Models\Lookup\Category;
 use App\Models\Lookup\Country;
-use App\Models\Lookup\Department;
 use App\Models\Lookup\Gender;
 use App\Models\Lookup\MaritalStatus;
+use App\Models\Lookup\OrganizationalUnit;
 use App\Models\Lookup\Religion;
 use App\Models\Lookup\SpecialNeed;
 use App\Models\User;
@@ -49,7 +50,7 @@ class EmployeeFactory extends Factory
 
             'gender_id' => Gender::factory(),
             'category_id' => Category::factory(),
-            'department_id' => Department::factory(),
+            'department_id' => OrganizationalUnit::factory(['type' => OrganizationalUnitTypeEnum::DEPARTMENT->value]),
             'nationality_id' => Country::factory(),
             'place_of_birth_id' => Country::factory(),
 

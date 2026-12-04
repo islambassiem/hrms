@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Data\HR;
 
-use App\Models\Lookup\Department;
+use App\Models\Organization\Organization;
 use Illuminate\Database\Eloquent\Collection;
 use Spatie\LaravelData\Data;
 
 final class HRDashboardData extends Data
 {
     /**
-     * @param  Collection<int, Department>  $entities
+     * @param  Collection<int, Organization>  $entities
      */
     public function __construct(
         public Collection $entities,

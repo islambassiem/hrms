@@ -3,15 +3,16 @@
 declare(strict_types=1);
 
 use App\Data\HR\HRDashboardFiltersData;
-use App\Enums\DepartmentTypeEnum;
 use App\Enums\FamilyVisitStatusEnum;
 use App\Enums\LetterStatusEnum;
+use App\Enums\OrganizationalUnitTypeEnum;
 use App\Enums\VisaStatusEnum;
 use App\Enums\WorkflowActionEnum;
 use App\Models\Employee\Employee;
 use App\Models\Leave\LeaveRequest;
-use App\Models\Lookup\Department;
 use App\Models\Lookup\Gender;
+use App\Models\Lookup\OrganizationalUnit;
+use App\Models\Organization\Organization;
 use App\Models\Request\FamilyVisit;
 use App\Models\Request\Letter;
 use App\Models\Request\Visa;
@@ -21,16 +22,14 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
 test('the HR dashboard query returns Entity Departments in display order', function (): void {
-    $laterEntity = Department::factory()->create([
-        'type' => DepartmentTypeEnum::ENTITY->value,
+    $laterEntity = Organization::factory()->create([
         'sort_order' => 20,
     ]);
-    $firstEntity = Department::factory()->create([
-        'type' => DepartmentTypeEnum::ENTITY->value,
+    $firstEntity = Organization::factory()->create([
         'sort_order' => 10,
     ]);
-    Department::factory()->create([
-        'type' => DepartmentTypeEnum::COLLEGE->value,
+    OrganizationalUnit::factory()->create([
+        'type' => OrganizationalUnitTypeEnum::COLLEGE->value,
         'sort_order' => 1,
     ]);
 
@@ -50,14 +49,14 @@ test('the HR dashboard metrics are isolated to the selected Entity and current w
     $previousWeekRequestTime = $now
         ->startOfWeek(CarbonInterface::MONDAY)
         ->subSecond();
-    $entityA = Department::factory()->create([
-        'type' => DepartmentTypeEnum::ENTITY->value,
+    $entityA = Organization::factory()->create();
+    $entityB = Organization::factory()->create();
+    $department = OrganizationalUnit::factory()->create([
+        'type' => OrganizationalUnitTypeEnum::DEPARTMENT->value,
     ]);
-    $entityB = Department::factory()->create([
-        'type' => DepartmentTypeEnum::ENTITY->value,
-    ]);
-    $department = Department::factory()->create([
-        'type' => DepartmentTypeEnum::DEPARTMENT->value,
+    $departmentB = OrganizationalUnit::factory()->create([
+        'organization_id' => $entityB->id,
+        'type' => OrganizationalUnitTypeEnum::DEPARTMENT->value,
     ]);
     Gender::factory()->create([
         'id' => Gender::MALE,
@@ -174,16 +173,16 @@ test('the HR dashboard metrics are isolated to the selected Entity and current w
         $now,
     );
 
-    expect($groupDashboard->metrics->totalActiveEmployees)->toBe(3)
-        ->and($groupDashboard->metrics->maleActiveEmployees)->toBe(1)
+    expect($groupDashboard->metrics->totalActiveEmployees)->toBe(4)
+        ->and($groupDashboard->metrics->maleActiveEmployees)->toBe(2)
         ->and($groupDashboard->metrics->femaleActiveEmployees)->toBe(2)
-        ->and($groupDashboard->metrics->pendingRequests)->toBe(6)
+        ->and($groupDashboard->metrics->pendingRequests)->toBe(7)
         ->and($groupDashboard->metrics->employeesAwayToday)->toBe(2)
-        ->and($groupDashboard->metrics->newRequests)->toBe(6)
-        ->and($entityDashboard->metrics->totalActiveEmployees)->toBe(2)
-        ->and($entityDashboard->metrics->maleActiveEmployees)->toBe(1)
+        ->and($groupDashboard->metrics->newRequests)->toBe(7)
+        ->and($entityDashboard->metrics->totalActiveEmployees)->toBe(3)
+        ->and($entityDashboard->metrics->maleActiveEmployees)->toBe(2)
         ->and($entityDashboard->metrics->femaleActiveEmployees)->toBe(1)
-        ->and($entityDashboard->metrics->pendingRequests)->toBe(5)
+        ->and($entityDashboard->metrics->pendingRequests)->toBe(6)
         ->and($entityDashboard->metrics->employeesAwayToday)->toBe(1)
-        ->and($entityDashboard->metrics->newRequests)->toBe(5);
+        ->and($entityDashboard->metrics->newRequests)->toBe(6);
 });

@@ -2,151 +2,181 @@
     {
         "code": "KJ03",
         "name_en": "Biomedical Technology",
-        "name_ar": "التكنولوجيا الطبية الحيوية"
+        "name_ar": "التكنولوجيا الطبية الحيوية",
+        "type": "department"
     },
     {
         "code": "PA89",
         "name_en": "CEO Office",
-        "name_ar": "مكتب الرئيس التنفيذي"
+        "name_ar": "مكتب الرئيس التنفيذي",
+        "type": "department"
     },
     {
         "code": "KE03",
         "name_en": "Clinical Laboratory Sciences",
-        "name_ar": "علوم المختبرات الاكلينيكية"
+        "name_ar": "علوم المختبرات الاكلينيكية",
+        "type": "department"
     },
     {
         "code": "PA89",
         "name_en": "Dean Office",
-        "name_ar": "مكتب العميد"
+        "name_ar": "مكتب العميد",
+        "type": "department"
     },
     {
         "code": "KC29",
         "name_en": "Dental Health Care",
-        "name_ar": "رعاية صحة الفم والاسنان"
+        "name_ar": "رعاية صحة الفم والاسنان",
+        "type": "department"
     },
     {
         "code": "KI05",
         "name_en": "Emergency Medical Services",
-        "name_ar": "الطوارئ الطبية والعناية المركزة"
+        "name_ar": "الطوارئ الطبية والعناية المركزة",
+        "type": "department"
     },
     {
         "code": "CF29",
         "name_en": "Finance",
-        "name_ar": "المالية"
+        "name_ar": "المالية",
+        "type": "department"
     },
     {
         "code": "CB07",
         "name_en": "Human Resources",
-        "name_ar": "الموارد البشرية"
+        "name_ar": "الموارد البشرية",
+        "type": "department"
     },
     {
         "code": "BB05",
         "name_en": "Library",
-        "name_ar": "المكتبة"
+        "name_ar": "المكتبة",
+        "type": "department"
     },
     {
         "code": "HF07",
         "name_en": "Nuclear Medicine Technology",
-        "name_ar": "تقنية الطب النووي"
+        "name_ar": "تقنية الطب النووي",
+        "type": "department"
     },
     {
         "code": "KL01",
         "name_en": "Nursing Science",
-        "name_ar": "علوم التمريض"
+        "name_ar": "علوم التمريض",
+        "type": "department"
     },
     {
         "code": "PA41",
         "name_en": "Purchasing",
-        "name_ar": "المشتريات"
+        "name_ar": "المشتريات",
+        "type": "department"
     },
     {
         "code": "PA85",
         "name_en": "Quality & Accreditation",
-        "name_ar": "الجودة والاعتماد"
+        "name_ar": "الجودة والاعتماد",
+        "type": "department"
     },
     {
         "code": "KF01",
         "name_en": "Radiological Science",
-        "name_ar": "العلوم الاشعاعية"
+        "name_ar": "العلوم الاشعاعية",
+        "type": "department"
     },
     {
         "code": "PA89",
         "name_en": "Registration",
-        "name_ar": "القبول والتسجيل"
+        "name_ar": "القبول والتسجيل",
+        "type": "department"
     },
     {
         "code": "KL73",
         "name_en": "Respiratory Therapy",
-        "name_ar": "العلاج التنفسي"
+        "name_ar": "العلاج التنفسي",
+        "type": "department"
     },
     {
         "code": "PA89",
         "name_en": "Saudization",
-        "name_ar": "السعودة"
+        "name_ar": "السعودة",
+        "type": "department"
     },
     {
         "code": "PA41",
         "name_en": "Services",
-        "name_ar": "الخدمات المساندة"
+        "name_ar": "الخدمات المساندة",
+        "type": "department"
     },
     {
         "code": "19",
         "name_en": "Shining",
-        "name_ar": "مجمع الآفاق"
+        "name_ar": "مجمع الآفاق",
+        "type": "department"
     },
     {
         "code": "PA79",
         "name_en": "Information Technology",
-        "name_ar": "تكنولوجيا المعلومات"
+        "name_ar": "تكنولوجيا المعلومات",
+        "type": "department"
     },
     {
         "code": "21",
         "name_en": "Universities Sports Union",
-        "name_ar": "اتحاد الجامعات الرياضي"
+        "name_ar": "اتحاد الجامعات الرياضي",
+        "type": "department"
     },
     {
         "code": "PA01",
         "name_en": "Common First Year",
-        "name_ar": "السنة الأولى المشتركة"
+        "name_ar": "السنة الأولى المشتركة",
+        "type": "department"
     },
     {
         "code": "CI07",
         "name_en": "Health Adminstration",
-        "name_ar": "الإدارة الصحية"
+        "name_ar": "الإدارة الصحية",
+        "type": "department"
     },
     {
         "code": "CI39",
         "name_en": "Health Informatics",
-        "name_ar": "المعلوماتية الصحية"
+        "name_ar": "المعلوماتية الصحية",
+        "type": "department"
     },
     {
         "code": "PA41",
         "name_en": "Other",
-        "name_ar": "أخرى"
+        "name_ar": "أخرى",
+        "type": "department"
     },
     {
         "code": "PA87",
         "name_en": "Community Services",
-        "name_ar": "الخدمة المجتمعية"
+        "name_ar": "الخدمة المجتمعية",
+        "type": "department"
     },
     {
         "code": "PA87",
         "name_en": "Public Relationship",
-        "name_ar": "الإدارة والعلاقات العامة"
+        "name_ar": "الإدارة والعلاقات العامة",
+        "type": "department"
     },
     {
         "code": "PA87",
         "name_en": "Marketing",
-        "name_ar": "التسويق"
+        "name_ar": "التسويق",
+        "type": "department"
     },
     {
         "code": "PA87",
         "name_en": "Secretary",
-        "name_ar": "السكرتارية"
+        "name_ar": "السكرتارية",
+        "type": "department"
     },
     {
         "code": "PA87",
         "name_en": "Follow up",
-        "name_ar": "المتابعة"
+        "name_ar": "المتابعة",
+        "type": "department"
     }
 ]

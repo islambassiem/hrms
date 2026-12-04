@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources\HR;
 
 use App\Data\HR\HRDashboardData;
-use App\Models\Lookup\Department;
+use App\Models\Organization\Organization;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use LogicException;
@@ -48,7 +48,7 @@ final class HRDashboardResource extends JsonResource
 
         /** @var list<array{kind: 'entity', entityId: int, label: string}> $entityOptions */
         $entityOptions = $dashboard->entities
-            ->map(static fn (Department $entity): array => [
+            ->map(static fn (Organization $entity): array => [
                 'kind' => 'entity',
                 'entityId' => $entity->id,
                 'label' => $entity->name,

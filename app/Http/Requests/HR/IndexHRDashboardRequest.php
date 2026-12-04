@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\HR;
 
-use App\Enums\DepartmentTypeEnum;
 use App\Enums\PermissionEnum;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
@@ -26,8 +25,7 @@ final class IndexHRDashboardRequest extends FormRequest
             'entity_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('lookup_departments', 'id')
-                    ->where('type', DepartmentTypeEnum::ENTITY->value),
+                Rule::exists('organizations', 'id'),
             ],
         ];
     }

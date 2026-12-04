@@ -5,20 +5,19 @@ declare(strict_types=1);
 namespace App\Queries\HR;
 
 use App\Data\HR\HRDashboardFiltersData;
-use App\Enums\DepartmentTypeEnum;
 use App\Models\Employee\Employee;
-use App\Models\Lookup\Department;
+use App\Models\Lookup\OrganizationalUnit;
+use App\Models\Organization\Organization;
 use Illuminate\Database\Eloquent\Builder;
 
 final class HRDashboardEmployeeScopeQuery
 {
     /**
-     * @return Builder<Department>
+     * @return Builder<Organization>
      */
     public function entities(): Builder
     {
-        return Department::query()
-            ->where('type', DepartmentTypeEnum::ENTITY->value)
+        return Organization::query()
             ->orderBy('sort_order')
             ->orderBy('id');
     }
@@ -43,17 +42,20 @@ final class HRDashboardEmployeeScopeQuery
     }
 
     /**
-     * @return Builder<Department>
+     * @return Builder<OrganizationalUnit>
      */
     private function scopeEntityIds(HRDashboardFiltersData $filters): Builder
     {
-        return Department::query()
+        return OrganizationalUnit::query()
             ->select('id')
-            ->where('type', DepartmentTypeEnum::ENTITY->value)
-            ->when(
-                $filters->entityId,
-                static fn (Builder $query, int $entityId): Builder => $query
-                    ->whereKey($entityId),
+            ->unless(
+                empty($filters->entityId),
+                static fn (Builder $query): Builder => $query
+                    ->where(function (Builder $query) use ($filters): void {
+                        $query
+                            ->where('organization_id', $filters->entityId)
+                            ->orWhereNull('organization_id');
+                    }),
             );
     }
 }

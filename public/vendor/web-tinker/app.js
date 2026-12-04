@@ -20171,10 +20171,8 @@
                     _.cancelled ||
                         (!e.data.show &&
                             r.parentNode &&
-                            ((
-                                r.parentNode._pending ||
-                                (r.parentNode._pending = {})
-                            )[e.key] = e),
+                            ((r.parentNode._pending ||
+                                (r.parentNode._pending = {}))[e.key] = e),
                         d && d(r),
                         b &&
                             (Ni(r, c),

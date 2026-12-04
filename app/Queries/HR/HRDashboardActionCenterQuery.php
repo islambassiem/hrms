@@ -13,7 +13,7 @@ use App\Enums\VisaStatusEnum;
 use App\Enums\WorkflowActionEnum;
 use App\Models\Employee\Employee;
 use App\Models\Leave\LeaveRequest;
-use App\Models\Lookup\Department;
+use App\Models\Lookup\OrganizationalUnit;
 use App\Models\Request\FamilyVisit;
 use App\Models\Request\Letter;
 use App\Models\Request\Visa;
@@ -163,7 +163,7 @@ final readonly class HRDashboardActionCenterQuery
 
         $company = $employee->department;
 
-        throw_unless($company instanceof Department, LogicException::class, 'The HR Action Center request requires an Employee Department.');
+        throw_unless($company instanceof OrganizationalUnit, LogicException::class, 'The HR Action Center request requires an Employee Department.');
 
         throw_unless($submittedAt instanceof CarbonInterface, LogicException::class, 'The HR Action Center request requires a submission timestamp.');
 

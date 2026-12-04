@@ -3,15 +3,16 @@
 declare(strict_types=1);
 
 use App\Data\HR\HRDashboardFiltersData;
-use App\Enums\DepartmentTypeEnum;
 use App\Enums\FamilyVisitStatusEnum;
 use App\Enums\LetterStatusEnum;
+use App\Enums\OrganizationalUnitTypeEnum;
 use App\Enums\VisaStatusEnum;
 use App\Enums\WorkflowActionEnum;
 use App\Models\Employee\Employee;
 use App\Models\Leave\LeaveRequest;
-use App\Models\Lookup\Department;
 use App\Models\Lookup\LeaveType;
+use App\Models\Lookup\OrganizationalUnit;
+use App\Models\Organization\Organization;
 use App\Models\Qualifications\Qualification;
 use App\Models\Request\FamilyVisit;
 use App\Models\Request\Letter;
@@ -22,20 +23,22 @@ use Carbon\CarbonImmutable;
 
 test('the HR dashboard insights include only scoped upcoming Leaves and recent qualification updates', function (): void {
     $now = CarbonImmutable::parse('2026-11-20 12:00:00');
-    $entityA = Department::factory()->create([
-        'type' => DepartmentTypeEnum::ENTITY->value,
-        'name_en' => 'Entity A',
-        'name_ar' => 'الكيان أ',
+    $entityA = Organization::factory()->create();
+    $departmentA = OrganizationalUnit::factory()->create([
+        'organization_id' => $entityA->id,
+        'type' => OrganizationalUnitTypeEnum::DEPARTMENT->value,
     ]);
-    $entityB = Department::factory()->create([
-        'type' => DepartmentTypeEnum::ENTITY->value,
+    $entityB = Organization::factory()->create();
+    $departmentB = OrganizationalUnit::factory()->create([
+        'organization_id' => $entityB->id,
+        'type' => OrganizationalUnitTypeEnum::DEPARTMENT->value,
     ]);
     $leaveType = LeaveType::factory()->create([
         'name_en' => 'Annual Leave',
         'name_ar' => 'إجازة سنوية',
     ]);
     $employeeAtEntityA = Employee::factory()->create([
-        'department_id' => $entityA->id,
+        'department_id' => $departmentA->id,
         'is_active' => true,
         'first_name_en' => 'Amina',
         'middle_name_en' => null,
@@ -122,7 +125,7 @@ test('the HR dashboard insights include only scoped upcoming Leaves and recent q
         ->and($insights->upcomingLeaves[0]->employeeName)
         ->toBe($employeeAtEntityA->name)
         ->and($insights->upcomingLeaves[0]->companyName)
-        ->toBe('Entity A')
+        ->toBe($departmentA->name)
         ->and($insights->upcomingLeaves[0]->leaveType)
         ->toBe('Annual Leave')
         ->and(array_column($insights->recentQualifications, 'id'))
@@ -131,22 +134,28 @@ test('the HR dashboard insights include only scoped upcoming Leaves and recent q
 
 test('the HR dashboard insight counts use terminal statuses and preserve Entity scope', function (): void {
     $now = CarbonImmutable::parse('2026-11-20 12:00:00');
-    $entityA = Department::factory()->create([
-        'type' => DepartmentTypeEnum::ENTITY->value,
+    $entityA = Organization::factory()->create([
         'sort_order' => 10,
         'name_en' => 'Entity A',
     ]);
-    $entityB = Department::factory()->create([
-        'type' => DepartmentTypeEnum::ENTITY->value,
+    $departmentA = OrganizationalUnit::factory()->create([
+        'organization_id' => $entityA->id,
+        'type' => OrganizationalUnitTypeEnum::DEPARTMENT->value,
+    ]);
+    $entityB = Organization::factory()->create([
         'sort_order' => 20,
         'name_en' => 'Entity B',
     ]);
+    $departmentB = OrganizationalUnit::factory()->create([
+        'organization_id' => $entityB->id,
+        'type' => OrganizationalUnitTypeEnum::DEPARTMENT->value,
+    ]);
     $employeeAtEntityA = Employee::factory()->create([
-        'department_id' => $entityA->id,
+        'department_id' => $departmentA->id,
         'is_active' => true,
     ]);
     $employeeAtEntityB = Employee::factory()->create([
-        'department_id' => $entityB->id,
+        'department_id' => $departmentB->id,
         'is_active' => true,
     ]);
 

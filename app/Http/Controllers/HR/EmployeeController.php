@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Controllers\HR;
 
 use App\Data\HR\HREmployeeDirectoryFiltersData;
-use App\Enums\DepartmentTypeEnum;
+use App\Enums\OrganizationalUnitTypeEnum;
 use App\Http\Requests\HR\IndexHREmployeesRequest;
 use App\Http\Resources\HR\HREmployeeDirectoryResource;
 use App\Http\Resources\Lookup\IdNameResource;
 use App\Lookups\GenderLookup;
 use App\Models\Lookup\Category;
 use App\Models\Lookup\Country;
-use App\Models\Lookup\Department;
+use App\Models\Lookup\OrganizationalUnit;
 use App\Models\Lookup\ScientificDegree;
 use App\Models\Organization\Organization;
 use App\Queries\HR\HREmployeeDirectoryQuery;
@@ -67,18 +67,17 @@ final class EmployeeController
             ],
             'filterOptions' => [
                 'entities' => IdNameResource::collection(
-                    Department::query()
-                        ->where('type', DepartmentTypeEnum::ENTITY->value)
+                    Organization::query()
                         ->orderBy('sort_order')
                         ->orderBy('id')
                         ->get(['id', 'name_en', 'name_ar']),
                 )->resolve($request),
                 'departments' => IdNameResource::collection(
-                    Department::query()
+                    OrganizationalUnit::query()
                         ->where(function ($departments): void {
                             $departments
                                 ->whereNull('type')
-                                ->orWhere('type', '!=', DepartmentTypeEnum::ENTITY->value);
+                                ->orWhere('type', OrganizationalUnitTypeEnum::DEPARTMENT->value);
                         })
                         ->orderBy('sort_order')
                         ->orderBy('id')

@@ -135,7 +135,7 @@ trait EmployeeValidationRules
 
             'department_id' => [
                 'required',
-                Rule::exists('lookup_departments', 'id'),
+                Rule::exists('organizational_units', 'id'),
             ],
 
             'nationality_id' => [

@@ -11,16 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('lookup_departments', function (Blueprint $table): void {
+        Schema::create('organizations', function (Blueprint $table): void {
             $table->id();
             $table->string('name_en');
             $table->string('name_ar');
+            $table->string('id_number')->nullable();
+            $table->string('cr_number')->nullable();
             $table->string('code')->nullable();
-            $table->integer('sort_order')->default(0)->index();
-            $table->string('type')->nullable()->index();
-            $table->boolean('is_active')->default(true);
-            $table->foreignId('parent_id')->nullable()->constrained('lookup_departments');
-            $table->foreignId('head_id')->nullable();
+            $table->integer('sort_order')->default(0);
             $table->foreignId('created_by')->nullable()->constrained('users');
             $table->foreignId('updated_by')->nullable()->constrained('users');
             $table->timestamps();
@@ -32,6 +30,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('lookup_departments');
+        Schema::dropIfExists('organizations');
     }
 };

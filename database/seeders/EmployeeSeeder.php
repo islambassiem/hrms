@@ -6,9 +6,9 @@ namespace Database\Seeders;
 
 use App\Models\Employee\Employee;
 use App\Models\Lookup\Category;
-use App\Models\Lookup\Department;
 use App\Models\Lookup\Gender;
 use App\Models\Lookup\MaritalStatus;
+use App\Models\Lookup\OrganizationalUnit;
 use App\Models\Lookup\Religion;
 use App\Models\Lookup\SpecialNeed;
 use App\Models\User;
@@ -27,7 +27,7 @@ class EmployeeSeeder extends Seeder
         $specialNeedIds = SpecialNeed::query()->pluck('id');
         $genderIds = Gender::query()->pluck('id');
         $countryIds = Category::query()->pluck('id');
-        $departmentIds = Department::query()->pluck('id');
+        $departmentIds = OrganizationalUnit::query()->pluck('id');
 
         foreach ($users as $user) {
             $employee = Employee::factory()->create([

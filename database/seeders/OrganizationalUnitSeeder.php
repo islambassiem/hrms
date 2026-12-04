@@ -7,7 +7,7 @@ namespace Database\Seeders;
 use App\Services\DataSeeder;
 use Illuminate\Database\Seeder;
 
-class DepartmentSeeder extends Seeder
+class OrganizationalUnitSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -16,7 +16,7 @@ class DepartmentSeeder extends Seeder
     {
         DataSeeder::run(
             filename: 'departments.json',
-            table: 'lookup_departments'
+            table: 'organizational_units'
         );
     }
 }

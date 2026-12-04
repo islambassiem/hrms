@@ -35,7 +35,7 @@ class DatabaseSeeder extends Seeder
             BankSeeder::class,
             EarningSeeder::class,
             DeductionSeeder::class,
-            DepartmentSeeder::class,
+            OrganizationalUnitSeeder::class,
             CountrySeeder::class,
             EmployeeCategorySeeder::class,
             QualificationSpecialityCategorySeeder::class,

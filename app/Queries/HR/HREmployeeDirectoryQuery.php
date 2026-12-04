@@ -6,6 +6,7 @@ namespace App\Queries\HR;
 
 use App\Data\HR\HREmployeeDirectoryFiltersData;
 use App\Models\Employee\Employee;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
 final class HREmployeeDirectoryQuery
@@ -68,7 +69,7 @@ final class HREmployeeDirectoryQuery
                 fn (Builder $employees): Builder => $employees->where('is_active', $filters->isActive),
             )
             ->when(
-                $filters->employmentStartDate !== null,
+                $filters->employmentStartDate instanceof CarbonImmutable,
                 function (Builder $employees) use ($filters): Builder {
                     $startDate = $filters->employmentStartDate?->toDateString();
 
@@ -80,7 +81,7 @@ final class HREmployeeDirectoryQuery
                 },
             )
             ->when(
-                $filters->employmentEndDate !== null,
+                $filters->employmentEndDate instanceof CarbonImmutable,
                 fn (Builder $employees): Builder => $employees->whereDate(
                     'joining_date',
                     '<=',

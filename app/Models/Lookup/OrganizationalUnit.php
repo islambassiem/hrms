@@ -6,7 +6,7 @@ namespace App\Models\Lookup;
 
 use App\Concerns\HasLocalizedName;
 use App\Concerns\UserStamp;
-use Database\Factories\Lookup\DepartmentFactory;
+use Database\Factories\Lookup\OrganizationalUnitFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,14 +20,15 @@ use Illuminate\Database\Eloquent\Model;
     'type',
     'is_active',
     'parent_id',
+    'organization_id',
     'head_id',
     'created_by',
     'updated_by',
 ])]
-#[Table('lookup_departments')]
-final class Department extends Model
+#[Table('organizational_units')]
+final class OrganizationalUnit extends Model
 {
-    /** @use HasFactory<DepartmentFactory> */
+    /** @use HasFactory<OrganizationalUnitFactory> */
     use HasFactory;
 
     use HasLocalizedName;

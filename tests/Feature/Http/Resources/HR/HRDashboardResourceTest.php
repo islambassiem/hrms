@@ -11,15 +11,13 @@ use App\Data\HR\HRDashboardMetricsData;
 use App\Data\HR\HRDashboardRecentQualificationData;
 use App\Data\HR\HRDashboardRequestBreakdownData;
 use App\Data\HR\HRDashboardUpcomingLeaveData;
-use App\Enums\DepartmentTypeEnum;
 use App\Http\Resources\HR\HRDashboardResource;
-use App\Models\Lookup\Department;
+use App\Models\Organization\Organization;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 
 test('the HR dashboard resource serializes selected Entity scope with live insight data', function (): void {
-    $entity = Department::factory()->create([
-        'type' => DepartmentTypeEnum::ENTITY->value,
+    $entity = Organization::factory()->create([
         'name_en' => 'Medical Services',
         'name_ar' => 'الخدمات الطبية',
     ]);

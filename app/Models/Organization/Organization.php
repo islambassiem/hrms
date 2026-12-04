@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
     'name_ar',
     'id_number',
     'cr_number',
+    'sort_order',
     'created_by',
     'updated_by',
 ])]

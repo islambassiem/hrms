@@ -12,8 +12,8 @@ use App\Enums\LetterStatusEnum;
 use App\Enums\VisaStatusEnum;
 use App\Enums\WorkflowActionEnum;
 use App\Models\Leave\LeaveRequest;
-use App\Models\Lookup\Department;
 use App\Models\Lookup\Gender;
+use App\Models\Organization\Organization;
 use App\Models\Request\FamilyVisit;
 use App\Models\Request\Letter;
 use App\Models\Request\Visa;
@@ -44,7 +44,7 @@ final readonly class HRDashboardQuery
     }
 
     /**
-     * @return Builder<Department>
+     * @return Builder<Organization>
      */
     public function entities(): Builder
     {

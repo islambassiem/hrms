@@ -54,20 +54,28 @@ namespace App\Models\Employee{
  * @property-read \App\Models\User|null $creator
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Employee\EmployeeJobTitle> $currentJobTitles
  * @property-read int|null $current_job_titles_count
- * @property-read \App\Models\Lookup\Department $department
+ * @property-read \App\Models\Lookup\OrganizationalUnit $department
  * @property-read \App\Models\User|null $editor
+ * @property-read \App\Models\Lookup\Gender $gender
  * @property-read Employee|null $head
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Employee\EmployeeIdentity> $identifications
  * @property-read int|null $identifications_count
+ * @property-read \App\Models\Employee\EmployeeIdentity|null $iqama
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Employee\EmployeeJobTitle> $jobTitles
  * @property-read int|null $job_titles_count
  * @property-read \App\Models\Employee\EmployeeContract|null $latestContract
  * @property-read \App\Models\Employee\EmployeeJobTitle|null $latestCurrentJobTitle
+ * @property-read \App\Models\Qualifications\Qualification|null $latestQualification
  * @property-read \App\Models\Payroll\Salary\EmployeeSalaryRevision|null $latestSalaryRevision
  * @property-read string $name
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Qualifications\Qualification> $qualifications
+ * @property-read int|null $qualifications_count
  * @property-read \App\Models\Employee\EmployeeOrganization|null $sponsorship
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Employee\EmployeeOrganization> $sponsorships
  * @property-read int|null $sponsorships_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Employee> $subordinates
+ * @property-read int|null $subordinates_count
+ * @property-read \App\Models\User $user
  * @method static \Database\Factories\Employee\EmployeeFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Employee newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Employee newQuery()
@@ -671,6 +679,8 @@ namespace App\Models\Leave{
  * @property-read \App\Models\Lookup\LeaveType $leaveType
  * @property-read \Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection<int, \App\Models\Media> $media
  * @property-read int|null $media_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Workflow\WorkflowAction> $workflowActions
+ * @property-read int|null $workflow_actions_count
  * @method static \Database\Factories\Leave\LeaveRequestFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|LeaveRequest newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|LeaveRequest newQuery()
@@ -990,45 +1000,6 @@ namespace App\Models\Lookup{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Deduction whereUpdatedBy($value)
  */
 	final class Deduction extends \Eloquent {}
-}
-
-namespace App\Models\Lookup{
-/**
- * @property int $id
- * @property string $name_en
- * @property string $name_ar
- * @property string|null $code
- * @property int $sort_order
- * @property string|null $type
- * @property int $is_active
- * @property int|null $parent_id
- * @property int|null $head_id
- * @property int|null $created_by
- * @property int|null $updated_by
- * @property \Carbon\CarbonImmutable|null $created_at
- * @property \Carbon\CarbonImmutable|null $updated_at
- * @property-read \App\Models\User|null $creator
- * @property-read \App\Models\User|null $editor
- * @property-read mixed $name
- * @method static \Database\Factories\Lookup\DepartmentFactory factory($count = null, $state = [])
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Department newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Department newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Department query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Department whereCode($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Department whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Department whereCreatedBy($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Department whereHeadId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Department whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Department whereIsActive($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Department whereNameAr($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Department whereNameEn($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Department whereParentId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Department whereSortOrder($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Department whereType($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Department whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Department whereUpdatedBy($value)
- */
-	final class Department extends \Eloquent {}
 }
 
 namespace App\Models\Lookup{
@@ -1372,6 +1343,47 @@ namespace App\Models\Lookup{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MaritalStatus whereUpdatedBy($value)
  */
 	final class MaritalStatus extends \Eloquent {}
+}
+
+namespace App\Models\Lookup{
+/**
+ * @property int $id
+ * @property string $name_en
+ * @property string $name_ar
+ * @property string|null $code
+ * @property int $sort_order
+ * @property string|null $type
+ * @property int $is_active
+ * @property int|null $parent_id
+ * @property int|null $organization_id
+ * @property int|null $head_id
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Carbon\CarbonImmutable|null $created_at
+ * @property \Carbon\CarbonImmutable|null $updated_at
+ * @property-read \App\Models\User|null $creator
+ * @property-read \App\Models\User|null $editor
+ * @property-read mixed $name
+ * @method static \Database\Factories\Lookup\OrganizationalUnitFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrganizationalUnit newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrganizationalUnit newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrganizationalUnit query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrganizationalUnit whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrganizationalUnit whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrganizationalUnit whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrganizationalUnit whereHeadId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrganizationalUnit whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrganizationalUnit whereIsActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrganizationalUnit whereNameAr($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrganizationalUnit whereNameEn($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrganizationalUnit whereOrganizationId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrganizationalUnit whereParentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrganizationalUnit whereSortOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrganizationalUnit whereType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrganizationalUnit whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrganizationalUnit whereUpdatedBy($value)
+ */
+	final class OrganizationalUnit extends \Eloquent {}
 }
 
 namespace App\Models\Lookup{
@@ -1781,6 +1793,7 @@ namespace App\Models\Organization{
  * @property string|null $id_number
  * @property string|null $cr_number
  * @property string|null $code
+ * @property int $sort_order
  * @property int|null $created_by
  * @property int|null $updated_by
  * @property \Carbon\CarbonImmutable|null $created_at
@@ -1800,6 +1813,7 @@ namespace App\Models\Organization{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Organization whereIdNumber($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Organization whereNameAr($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Organization whereNameEn($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Organization whereSortOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Organization whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Organization whereUpdatedBy($value)
  */
@@ -2103,6 +2117,7 @@ namespace App\Models\Qualifications{
  * @property-read \App\Models\User|null $creator
  * @property-read \App\Models\User|null $editor
  * @property-read \App\Models\Lookup\EducationalSublevel|null $educationalSublevel
+ * @property-read \App\Models\Employee\Employee $employee
  * @property-read \App\Models\Lookup\GpaType|null $gpaType
  * @property-read \App\Models\Lookup\Country|null $graduationCountry
  * @property-read \App\Models\Lookup\IncludedSpecialization|null $includedSpecialty
@@ -2145,12 +2160,27 @@ namespace App\Models\Qualifications{
 
 namespace App\Models\Request{
 /**
+ * @property int $id
+ * @property int $employee_id
+ * @property string $number
  * @property \App\Enums\FamilyVisitStatusEnum $status
- * @property-read \App\Models\Employee\Employee|null $employee
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Carbon\CarbonImmutable|null $created_at
+ * @property \Carbon\CarbonImmutable|null $updated_at
+ * @property-read \App\Models\Employee\Employee $employee
  * @method static \Database\Factories\Request\FamilyVisitFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyVisit newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyVisit newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyVisit query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyVisit whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyVisit whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyVisit whereEmployeeId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyVisit whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyVisit whereNumber($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyVisit whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyVisit whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyVisit whereUpdatedBy($value)
  */
 	class FamilyVisit extends \Eloquent {}
 }
@@ -2192,6 +2222,43 @@ namespace App\Models\Request{
 	class Letter extends \Eloquent {}
 }
 
+namespace App\Models\Request{
+/**
+ * @property int $id
+ * @property int $employee_id
+ * @property \Carbon\CarbonImmutable $start_date
+ * @property \Carbon\CarbonImmutable $end_date
+ * @property string $for_year
+ * @property \App\Enums\VisaStatusEnum $status
+ * @property \App\Enums\VisaPaymentEnum $payment
+ * @property \App\Enums\VisaPayerEnum $payer
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Carbon\CarbonImmutable|null $created_at
+ * @property \Carbon\CarbonImmutable|null $updated_at
+ * @property-read \App\Models\User|null $creator
+ * @property-read \App\Models\User|null $editor
+ * @property-read \App\Models\Employee\Employee $employee
+ * @method static \Database\Factories\Request\VisaFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Visa newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Visa newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Visa query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Visa whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Visa whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Visa whereEmployeeId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Visa whereEndDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Visa whereForYear($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Visa whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Visa wherePayer($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Visa wherePayment($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Visa whereStartDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Visa whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Visa whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Visa whereUpdatedBy($value)
+ */
+	class Visa extends \Eloquent {}
+}
+
 namespace App\Models\ShortLeave{
 /**
  * @property int $id
@@ -2207,6 +2274,10 @@ namespace App\Models\ShortLeave{
  * @property \Carbon\CarbonImmutable|null $updated_at
  * @property-read \App\Models\User|null $creator
  * @property-read \App\Models\User|null $editor
+ * @property-read \App\Models\Employee\Employee $employee
+ * @property-read \App\Models\Lookup\ShortLeaveType $shortLeaveType
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Workflow\WorkflowAction> $workflowActions
+ * @property-read int|null $workflow_actions_count
  * @method static \Database\Factories\ShortLeave\ShortLeaveRequestFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ShortLeaveRequest newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ShortLeaveRequest newQuery()
@@ -2234,14 +2305,14 @@ namespace App\Models{
  * @property string $email
  * @property \Carbon\CarbonImmutable|null $email_verified_at
  * @property string $password
+ * @property string|null $two_factor_secret
+ * @property string|null $two_factor_recovery_codes
+ * @property \Carbon\CarbonImmutable|null $two_factor_confirmed_at
  * @property string|null $remember_token
  * @property int|null $created_by
  * @property int|null $updated_by
  * @property \Carbon\CarbonImmutable|null $created_at
  * @property \Carbon\CarbonImmutable|null $updated_at
- * @property string|null $two_factor_secret
- * @property string|null $two_factor_recovery_codes
- * @property \Carbon\CarbonImmutable|null $two_factor_confirmed_at
  * @property-read User|null $creator
  * @property-read User|null $editor
  * @property-read \Illuminate\Notifications\DatabaseNotificationCollection<int, \Illuminate\Notifications\DatabaseNotification> $notifications
@@ -2297,6 +2368,7 @@ namespace App\Models\Workflow{
  * @property \Carbon\CarbonImmutable|null $updated_at
  * @property-read \App\Models\User|null $creator
  * @property-read \App\Models\User|null $editor
+ * @property-read \Illuminate\Database\Eloquent\Model $workflowActionable
  * @method static \Database\Factories\Workflow\WorkflowActionFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|WorkflowAction newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|WorkflowAction newQuery()

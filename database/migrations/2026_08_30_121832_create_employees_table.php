@@ -38,7 +38,7 @@ return new class extends Migration
 
             $table->foreignId('gender_id')->constrained('lookup_genders');
             $table->foreignId('category_id')->constrained('lookup_categories');
-            $table->foreignId('department_id')->constrained('lookup_departments');
+            $table->foreignId('department_id')->constrained('organizational_units');
             $table->foreignId('nationality_id')->constrained('lookup_countries');
             $table->foreignId('place_of_birth_id')->nullable()->constrained('lookup_countries');
             $table->foreignId('marital_status_id')->nullable()->constrained('lookup_marital_statuses');
@@ -66,7 +66,7 @@ return new class extends Migration
             $table->index(['department_id', 'is_active']);
         });
 
-        Schema::table('lookup_departments', function (Blueprint $table): void {
+        Schema::table('organizational_units', function (Blueprint $table): void {
             $table->foreign('head_id')
                 ->references('id')
                 ->on('employees');

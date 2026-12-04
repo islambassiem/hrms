@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-use App\Enums\DepartmentTypeEnum;
+use App\Enums\OrganizationalUnitTypeEnum;
 use App\Enums\PermissionEnum;
-use App\Models\Lookup\Department;
+use App\Models\Lookup\OrganizationalUnit;
+use App\Models\Organization\Organization;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Permission;
@@ -23,20 +24,18 @@ test('users without the HR permission cannot open the HR dashboard', function ()
 });
 
 test('HR-authorized users receive Group scope and Entity options', function (): void {
-    $laterEntity = Department::factory()->create([
-        'type' => DepartmentTypeEnum::ENTITY->value,
+    $laterEntity = Organization::factory()->create([
         'sort_order' => 20,
         'name_en' => 'Later Entity',
         'name_ar' => 'الكيان المتأخر',
     ]);
-    $firstEntity = Department::factory()->create([
-        'type' => DepartmentTypeEnum::ENTITY->value,
+    $firstEntity = Organization::factory()->create([
         'sort_order' => 10,
         'name_en' => 'First Entity',
         'name_ar' => 'الكيان الأول',
     ]);
-    Department::factory()->create([
-        'type' => DepartmentTypeEnum::DEPARTMENT->value,
+    OrganizationalUnit::factory()->create([
+        'type' => OrganizationalUnitTypeEnum::DEPARTMENT->value,
     ]);
     $user = User::factory()->create();
     $user->givePermissionTo(Permission::findOrCreate(PermissionEnum::HR_PAGE->value, 'web'));
@@ -70,9 +69,7 @@ test('HR-authorized users receive Group scope and Entity options', function (): 
 });
 
 test('HR-authorized users can select an Entity scope', function (): void {
-    $entity = Department::factory()->create([
-        'type' => DepartmentTypeEnum::ENTITY->value,
-    ]);
+    $entity = Organization::factory()->create();
     $user = User::factory()->create();
     $user->givePermissionTo(Permission::findOrCreate(PermissionEnum::HR_PAGE->value, 'web'));
 
@@ -87,8 +84,8 @@ test('HR-authorized users can select an Entity scope', function (): void {
 });
 
 test('the HR dashboard rejects a non-Entity Department scope', function (): void {
-    $department = Department::factory()->create([
-        'type' => DepartmentTypeEnum::DEPARTMENT->value,
+    $department = OrganizationalUnit::factory()->create([
+        'type' => OrganizationalUnitTypeEnum::DEPARTMENT->value,
     ]);
     $user = User::factory()->create();
     $user->givePermissionTo(Permission::findOrCreate(PermissionEnum::HR_PAGE->value, 'web'));
