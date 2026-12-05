@@ -262,11 +262,6 @@ dataset('employee dataset', [
         ->future()
         ->build(),
 
-    ...invalid('joining_date')
-        ->required()
-        ->past()
-        ->build(),
-
     ...invalid('leaving_date')
         ->invalidDateOrder('joining_date', 'leaving_date')
         ->build(),

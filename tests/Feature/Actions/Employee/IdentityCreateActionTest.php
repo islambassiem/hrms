@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 use App\Actions\Employee\IdentityCreateAction;
 use App\Data\Employee\IdentityData;
+use App\Enums\IdentityTypeEnum;
 use App\Models\Employee\Employee;
 use App\Models\Employee\EmployeeIdentity;
+use App\Models\Lookup\IdentityType;
+use Carbon\CarbonImmutable;
 
 it('creates an identity with authenticated user audit fields', function (): void {
     $employee = Employee::factory()->create();
@@ -35,6 +38,23 @@ it('fails to create an identity for non identity type', function (): void {
     expectValidationError(
         fn () => resolve(IdentityCreateAction::class)->handle($data),
         ['identity_type_id']
+    );
+});
+
+it('requires an Iqama number with ten digits and a future expiry date', function (): void {
+    $employee = Employee::factory()->create();
+    IdentityType::factory()->create(['id' => IdentityTypeEnum::IQAMA->value]);
+    $data = IdentityData::from(EmployeeIdentity::factory()->make([
+        'employee_id' => $employee->id,
+        'identity_type_id' => IdentityTypeEnum::IQAMA->value,
+        'identity_number' => '123456789',
+        'issue_date' => CarbonImmutable::parse('2020-01-01'),
+        'expiry_date' => CarbonImmutable::today(),
+    ]));
+
+    expectValidationError(
+        fn () => resolve(IdentityCreateAction::class)->handle($data),
+        ['identity_number', 'expiry_date'],
     );
 });
 

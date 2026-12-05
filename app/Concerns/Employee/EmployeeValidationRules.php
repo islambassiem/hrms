@@ -78,6 +78,7 @@ trait EmployeeValidationRules
             'first_name_ar' => [
                 'required',
                 'string',
+                'min:2',
                 'max:30',
             ],
 
@@ -96,12 +97,14 @@ trait EmployeeValidationRules
             'last_name_ar' => [
                 'required',
                 'string',
+                'min:2',
                 'max:30',
             ],
 
             'first_name_en' => [
                 'required',
                 'string',
+                'min:2',
                 'max:30',
             ],
 
@@ -120,6 +123,7 @@ trait EmployeeValidationRules
             'last_name_en' => [
                 'required',
                 'string',
+                'min:2',
                 'max:30',
             ],
 
@@ -182,7 +186,7 @@ trait EmployeeValidationRules
 
             'joining_date' => [
                 'required',
-                Rule::date()->nowOrFuture(),
+                Rule::date(),
             ],
 
             'leaving_date' => [
