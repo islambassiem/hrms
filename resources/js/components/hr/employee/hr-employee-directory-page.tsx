@@ -3,6 +3,7 @@ import { Filter } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { AppPage } from '@/components/app-page';
 import {
     HREmployeeDirectoryFilterSheet,
     type HREmployeeDirectoryFilterValues,
@@ -62,10 +63,7 @@ export function HREmployeeDirectoryPage({
     };
 
     return (
-        <main
-            dir={i18n.dir()}
-            className="mx-auto flex w-full max-w-360 flex-col gap-6 p-4 sm:p-6"
-        >
+        <AppPage dir={i18n.dir()}>
             <header className="flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1">
                     <h1 className="text-foreground text-xl font-semibold tracking-tight">
@@ -103,7 +101,7 @@ export function HREmployeeDirectoryPage({
                 onApply={applyFilters}
                 onClear={clearFilters}
             />
-        </main>
+        </AppPage>
     );
 }
 

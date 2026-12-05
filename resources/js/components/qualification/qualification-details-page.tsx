@@ -11,7 +11,10 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { edit, index } from '@/routes/qualifications';
+import {
+    edit as editQualification,
+    index as qualificationsIndex,
+} from '@/routes/qualifications';
 import type { EmployeeQualification, QualificationLookup } from '@/types';
 
 import { QualificationAttachmentListCard } from './qualification-attachment-list-card';
@@ -19,12 +22,25 @@ import { formatQualificationDate } from './qualification-formatters';
 
 type QualificationDetailsPageProps = {
     qualification: EmployeeQualification;
+    routes?: QualificationDetailsRoutes;
+};
+
+type QualificationDetailsRoutes = {
+    edit: (qualification: EmployeeQualification) => string;
+    index: string;
+};
+
+const employeeQualificationRoutes: QualificationDetailsRoutes = {
+    edit: (qualification) => editQualification(qualification).url,
+    index: qualificationsIndex().url,
 };
 
 export function QualificationDetailsPage({
     qualification,
+    routes: suppliedRoutes,
 }: QualificationDetailsPageProps) {
     const { t, i18n } = useTranslation();
+    const routes = suppliedRoutes ?? employeeQualificationRoutes;
     const title =
         qualification.scientific_degree?.name ??
         qualification.major?.name ??
@@ -72,12 +88,12 @@ export function QualificationDetailsPage({
                         variant="outline"
                         className="w-full sm:w-auto"
                     >
-                        <Link href={index()}>
+                        <Link href={routes.index}>
                             {t('Back to qualifications')}
                         </Link>
                     </Button>
                     <Button asChild className="w-full sm:w-auto">
-                        <Link href={edit(qualification)}>
+                        <Link href={routes.edit(qualification)}>
                             <Pencil className="size-4" />
                             {t('Edit qualification')}
                         </Link>

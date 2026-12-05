@@ -1,0 +1,693 @@
+import { Link, useForm } from '@inertiajs/react';
+import type { FormDataKeys, FormDataValues } from '@inertiajs/core';
+import { Award, CircleAlert, Pencil, Save, ShieldCheck } from 'lucide-react';
+import type { FormEvent } from 'react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { AppPage } from '@/components/app-page';
+import InputError from '@/components/input-error';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import {
+    index as employeesIndexRoute,
+    update as updateEmployeeRoute,
+} from '@/routes/hr/employees';
+import { index as qualificationsIndexRoute } from '@/routes/hr/employees/qualifications';
+import type {
+    HREmployeeEditEmployee,
+    HREmployeeEditFormData,
+    HREmployeeEditFormOptions,
+    HREmployeeEditOption,
+} from '@/types';
+
+const emptyOption = '__none__';
+
+type HREmployeeEditFormProps = {
+    employee: HREmployeeEditEmployee;
+    formOptions: HREmployeeEditFormOptions;
+};
+
+export function HREmployeeEditForm({
+    employee,
+    formOptions,
+}: HREmployeeEditFormProps) {
+    const { i18n, t } = useTranslation();
+    const form = useForm<HREmployeeEditFormData>(toFormData(employee));
+    const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        setIsConfirmOpen(true);
+    };
+
+    const submit = () => {
+        setIsConfirmOpen(false);
+        form.patch(updateEmployeeRoute(employee.id).url, {
+            preserveScroll: true,
+            preserveState: 'errors',
+        });
+    };
+
+    const setField = <Key extends FormDataKeys<HREmployeeEditFormData>>(
+        field: Key,
+        value: FormDataValues<HREmployeeEditFormData, Key>,
+    ) => {
+        form.setData(field, value);
+        form.clearErrors(field);
+    };
+
+    const setOption = (
+        field:
+            | 'head_id'
+            | 'gender_id'
+            | 'nationality_id'
+            | 'category_id'
+            | 'department_id'
+            | 'organization_id',
+        value: string,
+    ) => {
+        const allowsEmpty = field === 'head_id' || field === 'organization_id';
+        const selectedValue =
+            allowsEmpty && value === emptyOption ? null : Number(value);
+
+        if (field === 'organization_id') {
+            setField('organization_id', selectedValue);
+            setField(
+                'organization_start_date',
+                selectedValue === employee.sponsorship?.organizationId
+                    ? employee.sponsorship.startDate
+                    : null,
+            );
+
+            return;
+        }
+
+        setField(field, selectedValue);
+    };
+
+    return (
+        <AppPage dir={i18n.dir()}>
+            <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div className="space-y-1">
+                    <h1 className="text-foreground text-xl font-semibold tracking-tight">
+                        {t('Edit employee')}
+                    </h1>
+                    <p className="text-muted-foreground text-sm">
+                        {t(
+                            'Update the employee profile and current organization assignment.',
+                        )}
+                    </p>
+                </div>
+                <Button asChild variant="outline" className="w-full sm:w-auto">
+                    <Link href={employeesIndexRoute()}>
+                        {t('Back to employees')}
+                    </Link>
+                </Button>
+            </header>
+
+            <form onSubmit={handleSubmit} className="space-y-6">
+                {form.hasErrors ? (
+                    <Alert variant="destructive">
+                        <CircleAlert aria-hidden="true" />
+                        <AlertTitle>{t('Check the form')}</AlertTitle>
+                        <AlertDescription>
+                            {Object.values(form.errors)[0]}
+                        </AlertDescription>
+                    </Alert>
+                ) : null}
+
+                <Card className="border-border/80 bg-sidebar shadow-xs">
+                    <CardHeader>
+                        <CardTitle>{t('Employee profile')}</CardTitle>
+                        <CardDescription>
+                            {t(
+                                'Update the employee’s personal and contact information.',
+                            )}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid gap-5 md:grid-cols-2">
+                        <TextField
+                            id="employee-code"
+                            label={t('Employee code')}
+                            value={form.data.employee_code}
+                            error={form.errors.employee_code}
+                            onChange={(value) =>
+                                setField('employee_code', value)
+                            }
+                            required
+                            direction="ltr"
+                        />
+                        <TextField
+                            id="employee-email"
+                            label={t('Employee contact email')}
+                            type="email"
+                            value={form.data.email}
+                            error={form.errors.email}
+                            onChange={(value) => setField('email', value)}
+                            required
+                            direction="ltr"
+                        />
+                        <TextField
+                            id="first-name-en"
+                            label={t('First name (English)')}
+                            value={form.data.first_name_en}
+                            error={form.errors.first_name_en}
+                            onChange={(value) =>
+                                setField('first_name_en', value)
+                            }
+                            required
+                            direction="ltr"
+                        />
+                        <TextField
+                            id="last-name-en"
+                            label={t('Last name (English)')}
+                            value={form.data.last_name_en}
+                            error={form.errors.last_name_en}
+                            onChange={(value) =>
+                                setField('last_name_en', value)
+                            }
+                            required
+                            direction="ltr"
+                        />
+                        <TextField
+                            id="first-name-ar"
+                            label={t('First name (Arabic)')}
+                            value={form.data.first_name_ar}
+                            error={form.errors.first_name_ar}
+                            onChange={(value) =>
+                                setField('first_name_ar', value)
+                            }
+                            required
+                            direction="rtl"
+                        />
+                        <TextField
+                            id="last-name-ar"
+                            label={t('Last name (Arabic)')}
+                            value={form.data.last_name_ar}
+                            error={form.errors.last_name_ar}
+                            onChange={(value) =>
+                                setField('last_name_ar', value)
+                            }
+                            required
+                            direction="rtl"
+                        />
+                        <TextField
+                            id="middle-name-en"
+                            label={t('Middle name (English)')}
+                            value={form.data.middle_name_en ?? ''}
+                            error={form.errors.middle_name_en}
+                            onChange={(value) =>
+                                setField('middle_name_en', value || null)
+                            }
+                            direction="ltr"
+                        />
+                        <TextField
+                            id="middle-name-ar"
+                            label={t('Middle name (Arabic)')}
+                            value={form.data.middle_name_ar ?? ''}
+                            error={form.errors.middle_name_ar}
+                            onChange={(value) =>
+                                setField('middle_name_ar', value || null)
+                            }
+                            direction="rtl"
+                        />
+                        <TextField
+                            id="third-name-en"
+                            label={t('Third name (English)')}
+                            value={form.data.third_name_en ?? ''}
+                            error={form.errors.third_name_en}
+                            onChange={(value) =>
+                                setField('third_name_en', value || null)
+                            }
+                            direction="ltr"
+                        />
+                        <TextField
+                            id="third-name-ar"
+                            label={t('Third name (Arabic)')}
+                            value={form.data.third_name_ar ?? ''}
+                            error={form.errors.third_name_ar}
+                            onChange={(value) =>
+                                setField('third_name_ar', value || null)
+                            }
+                            direction="rtl"
+                        />
+                        <TextField
+                            id="employee-phone"
+                            label={t('Phone number')}
+                            type="tel"
+                            value={form.data.phone ?? ''}
+                            error={form.errors.phone}
+                            onChange={(value) =>
+                                setField('phone', value || null)
+                            }
+                            direction="ltr"
+                        />
+                        <TextField
+                            id="date-of-birth"
+                            label={t('Date of birth')}
+                            type="date"
+                            value={form.data.date_of_birth}
+                            error={form.errors.date_of_birth}
+                            onChange={(value) =>
+                                setField('date_of_birth', value)
+                            }
+                            required
+                            direction={i18n.dir()}
+                        />
+                    </CardContent>
+                </Card>
+
+                <Card className="border-border/80 bg-sidebar shadow-xs">
+                    <CardHeader>
+                        <CardTitle>{t('Work assignment')}</CardTitle>
+                        <CardDescription>
+                            {t(
+                                'Update the direct Department and reporting assignment.',
+                            )}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid gap-5 md:grid-cols-2">
+                        <LookupSelect
+                            id="employee-department"
+                            label={t('Department')}
+                            options={formOptions.departments}
+                            value={form.data.department_id}
+                            error={form.errors.department_id}
+                            required
+                            direction={i18n.dir()}
+                            onValueChange={(value) =>
+                                setOption('department_id', value)
+                            }
+                        />
+                        <LookupSelect
+                            id="employee-manager"
+                            label={t('Direct supervisor')}
+                            options={formOptions.managers}
+                            value={form.data.head_id}
+                            error={form.errors.head_id}
+                            direction={i18n.dir()}
+                            emptyLabel={t('Not selected')}
+                            onValueChange={(value) =>
+                                setOption('head_id', value)
+                            }
+                        />
+                        <LookupSelect
+                            id="employee-gender"
+                            label={t('Gender')}
+                            options={formOptions.genders}
+                            value={form.data.gender_id}
+                            error={form.errors.gender_id}
+                            required
+                            direction={i18n.dir()}
+                            onValueChange={(value) =>
+                                setOption('gender_id', value)
+                            }
+                        />
+                        <LookupSelect
+                            id="employee-category"
+                            label={t('Category')}
+                            options={formOptions.categories}
+                            value={form.data.category_id}
+                            error={form.errors.category_id}
+                            required
+                            direction={i18n.dir()}
+                            onValueChange={(value) =>
+                                setOption('category_id', value)
+                            }
+                        />
+                        <LookupSelect
+                            id="employee-nationality"
+                            label={t('Nationality')}
+                            options={formOptions.nationalities}
+                            value={form.data.nationality_id}
+                            error={form.errors.nationality_id}
+                            required
+                            direction={i18n.dir()}
+                            onValueChange={(value) =>
+                                setOption('nationality_id', value)
+                            }
+                        />
+                        <TextField
+                            id="joining-date"
+                            label={t('Joining date')}
+                            type="date"
+                            value={form.data.joining_date}
+                            error={form.errors.joining_date}
+                            onChange={(value) =>
+                                setField('joining_date', value)
+                            }
+                            required
+                            direction={i18n.dir()}
+                        />
+                    </CardContent>
+                </Card>
+
+                <Card className="border-border/80 bg-sidebar shadow-xs">
+                    <CardHeader>
+                        <CardTitle>{t('Organization transfer')}</CardTitle>
+                        <CardDescription>
+                            {t(
+                                'Changing the organization closes the current sponsorship one day before the new effective date.',
+                            )}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid gap-5 md:grid-cols-2">
+                        <LookupSelect
+                            id="employee-organization"
+                            label={t('Current organization')}
+                            options={formOptions.organizations}
+                            value={form.data.organization_id}
+                            error={form.errors.organization_id}
+                            required
+                            direction={i18n.dir()}
+                            emptyLabel={
+                                employee.sponsorship
+                                    ? undefined
+                                    : t('Not selected')
+                            }
+                            onValueChange={(value) =>
+                                setOption('organization_id', value)
+                            }
+                        />
+                        <TextField
+                            id="organization-start-date"
+                            label={t('Organization effective date')}
+                            type="date"
+                            value={form.data.organization_start_date ?? ''}
+                            error={form.errors.organization_start_date}
+                            onChange={(value) =>
+                                setField(
+                                    'organization_start_date',
+                                    value || null,
+                                )
+                            }
+                            direction={i18n.dir()}
+                        />
+                    </CardContent>
+                </Card>
+
+                <Card className="border-border/80 bg-sidebar shadow-xs">
+                    <CardHeader>
+                        <CardTitle>{t('Employment status')}</CardTitle>
+                        <CardDescription>
+                            {t(
+                                'Record a leaving date when applicable. Active status is updated by the scheduled system process.',
+                            )}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-5">
+                        <Alert>
+                            <ShieldCheck aria-hidden="true" />
+                            <AlertTitle>
+                                {form.data.leaving_date
+                                    ? t('Leaving date recorded')
+                                    : t('Active status is system-managed')}
+                            </AlertTitle>
+                            <AlertDescription>
+                                {t(
+                                    'HR cannot manually change the active status from this page.',
+                                )}
+                            </AlertDescription>
+                        </Alert>
+                        <div className="max-w-sm">
+                            <TextField
+                                id="leaving-date"
+                                label={t('Leaving date')}
+                                type="date"
+                                value={form.data.leaving_date ?? ''}
+                                error={form.errors.leaving_date}
+                                onChange={(value) =>
+                                    setField('leaving_date', value || null)
+                                }
+                                direction={i18n.dir()}
+                            />
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <Card className="border-border/80 bg-sidebar shadow-xs">
+                    <CardHeader>
+                        <CardTitle>{t('Additional details')}</CardTitle>
+                        <CardDescription>
+                            {t(
+                                'Update optional employee contact and identification details.',
+                            )}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid gap-5 md:grid-cols-2">
+                        <TextField
+                            id="home-phone"
+                            label={t('Home telephone number')}
+                            type="tel"
+                            value={form.data.home_telephone_number ?? ''}
+                            error={form.errors.home_telephone_number}
+                            onChange={(value) =>
+                                setField('home_telephone_number', value || null)
+                            }
+                            direction="ltr"
+                        />
+                        <TextField
+                            id="home-country-identity"
+                            label={t('Home country identity')}
+                            value={form.data.home_country_identity ?? ''}
+                            error={form.errors.home_country_identity}
+                            onChange={(value) =>
+                                setField('home_country_identity', value || null)
+                            }
+                            direction="ltr"
+                        />
+                        <TextField
+                            id="blood-type"
+                            label={t('Blood type')}
+                            value={form.data.blood_type ?? ''}
+                            error={form.errors.blood_type}
+                            onChange={(value) =>
+                                setField('blood_type', value || null)
+                            }
+                        />
+                        <div className="md:col-span-2">
+                            <Button asChild variant="outline">
+                                <Link
+                                    href={
+                                        qualificationsIndexRoute(employee.id)
+                                            .url
+                                    }
+                                >
+                                    <Award
+                                        className="size-4"
+                                        aria-hidden="true"
+                                    />
+                                    {t('Manage qualifications')}
+                                </Link>
+                            </Button>
+                            <p className="text-muted-foreground mt-2 text-sm">
+                                {t(
+                                    'Manage this employee’s qualification records.',
+                                )}
+                            </p>
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                    <Button
+                        asChild
+                        variant="outline"
+                        className="w-full sm:w-auto"
+                    >
+                        <Link href={employeesIndexRoute()}>{t('Cancel')}</Link>
+                    </Button>
+                    <Button
+                        type="submit"
+                        className="w-full sm:w-auto"
+                        disabled={form.processing}
+                    >
+                        {form.processing ? (
+                            t('Saving changes')
+                        ) : (
+                            <>
+                                <Save className="size-4" aria-hidden="true" />
+                                {t('Save changes')}
+                            </>
+                        )}
+                    </Button>
+                </div>
+            </form>
+
+            <Dialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>
+                            {t('Confirm employee update')}
+                        </DialogTitle>
+                        <DialogDescription>
+                            {t(
+                                'Review the employee profile and organization transfer details before saving.',
+                            )}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setIsConfirmOpen(false)}
+                        >
+                            {t('Continue editing')}
+                        </Button>
+                        <Button type="button" onClick={submit}>
+                            <Pencil className="size-4" aria-hidden="true" />
+                            {t('Save changes')}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </AppPage>
+    );
+}
+
+function TextField({
+    direction,
+    error,
+    id,
+    label,
+    onChange,
+    required = false,
+    type = 'text',
+    value,
+}: {
+    direction?: 'ltr' | 'rtl';
+    error?: string;
+    id: string;
+    label: string;
+    onChange: (value: string) => void;
+    required?: boolean;
+    type?: 'date' | 'email' | 'tel' | 'text';
+    value: string;
+}) {
+    return (
+        <div className="space-y-2">
+            <Label htmlFor={id}>{label}</Label>
+            <Input
+                id={id}
+                type={type}
+                dir={direction}
+                lang={direction}
+                value={value}
+                required={required}
+                aria-invalid={Boolean(error)}
+                onChange={(event) => onChange(event.target.value)}
+            />
+            <InputError message={error} />
+        </div>
+    );
+}
+
+function LookupSelect({
+    direction,
+    emptyLabel,
+    error,
+    id,
+    label,
+    onValueChange,
+    options,
+    required = false,
+    value,
+}: {
+    direction: 'ltr' | 'rtl';
+    emptyLabel?: string;
+    error?: string;
+    id: string;
+    label: string;
+    onValueChange: (value: string) => void;
+    options: HREmployeeEditOption[];
+    required?: boolean;
+    value: number | null;
+}) {
+    const { t } = useTranslation();
+    const selectValue = value === null ? emptyOption : String(value);
+
+    return (
+        <div className="space-y-2">
+            <Label htmlFor={id}>{label}</Label>
+            <Select value={selectValue} onValueChange={onValueChange}>
+                <SelectTrigger
+                    id={id}
+                    dir={direction}
+                    aria-invalid={Boolean(error)}
+                    aria-required={required}
+                >
+                    <SelectValue placeholder={t('Select an option')} />
+                </SelectTrigger>
+                <SelectContent dir={direction} align="start">
+                    {emptyLabel ? (
+                        <SelectItem value={emptyOption}>
+                            {emptyLabel}
+                        </SelectItem>
+                    ) : null}
+                    {options.map((option) => (
+                        <SelectItem key={option.id} value={String(option.id)}>
+                            {option.name}
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+            <InputError message={error} />
+        </div>
+    );
+}
+
+function toFormData(employee: HREmployeeEditEmployee): HREmployeeEditFormData {
+    const { profile, sponsorship } = employee;
+
+    return {
+        head_id: profile.headId,
+        employee_code: profile.employeeCode,
+        first_name_ar: profile.firstNameAr,
+        middle_name_ar: profile.middleNameAr,
+        third_name_ar: profile.thirdNameAr,
+        last_name_ar: profile.lastNameAr,
+        first_name_en: profile.firstNameEn,
+        middle_name_en: profile.middleNameEn,
+        third_name_en: profile.thirdNameEn,
+        last_name_en: profile.lastNameEn,
+        gender_id: profile.genderId,
+        nationality_id: profile.nationalityId,
+        category_id: profile.categoryId,
+        department_id: profile.departmentId,
+        email: profile.email,
+        phone: profile.phone,
+        date_of_birth: profile.dateOfBirth ?? '',
+        joining_date: profile.joiningDate ?? '',
+        leaving_date: profile.leavingDate,
+        home_telephone_number: profile.homeTelephoneNumber,
+        home_country_identity: profile.homeCountryIdentity,
+        blood_type: profile.bloodType,
+        organization_id: sponsorship?.organizationId ?? null,
+        organization_start_date: sponsorship?.startDate ?? null,
+    };
+}

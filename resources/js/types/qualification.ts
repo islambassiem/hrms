@@ -85,3 +85,29 @@ export type EmployeeQualificationEditPageProps = {
 export type EmployeeQualificationShowPageProps = {
     qualification: EmployeeQualification;
 };
+
+export type HREmployeeQualificationReference = {
+    id: number;
+    name: string;
+};
+
+export type HREmployeeQualificationIndexPageProps = {
+    employee: HREmployeeQualificationReference;
+    qualifications: EmployeeQualificationCollection;
+};
+
+export type HREmployeeQualificationCreatePageProps = {
+    employee: HREmployeeQualificationReference;
+    props: QualificationFormOptions;
+};
+
+export type HREmployeeQualificationEditPageProps = {
+    employee: HREmployeeQualificationReference;
+    qualification: EmployeeQualification;
+    props: QualificationFormOptions;
+};
+
+export type HREmployeeQualificationShowPageProps = {
+    employee: HREmployeeQualificationReference;
+    qualification: EmployeeQualification;
+};
