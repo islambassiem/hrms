@@ -6,6 +6,7 @@ use App\Actions\Employee\EmployeeCreateAction;
 use App\Data\Employee\EmployeeData;
 use App\Models\Employee\Employee;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 
 it('creates an employee with authenticated user audit fields', function (): void {
     $employee = resolve(EmployeeCreateAction::class)->handle(
@@ -15,6 +16,16 @@ it('creates an employee with authenticated user audit fields', function (): void
     expect($employee)->toBeInstanceOf(Employee::class);
 
     $this->assertDatabaseHas('employees', $employee->getAttributes());
+});
+
+it('creates an employee with a historical joining date', function (): void {
+    $employee = resolve(EmployeeCreateAction::class)->handle(
+        EmployeeData::from(Employee::factory()->make([
+            'joining_date' => CarbonImmutable::parse('2020-09-01'),
+        ])),
+    );
+
+    expect($employee->joining_date->toDateString())->toBe('2020-09-01');
 });
 
 it('fails to create a non-unique user id', function (): void {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models\Employee;
 
 use App\Concerns\UserStamp;
+use App\Enums\EmployeeRankTypeEnum;
 use App\Enums\IdentityTypeEnum;
 use App\Enums\LeaveTypeEnum;
 use App\Enums\OrganizationalUnitTypeEnum;
@@ -18,6 +19,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Database\Factories\Employee\EmployeeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -147,6 +149,51 @@ final class Employee extends Model
         return $this->currentLeavePolicies()
             ->one()
             ->latestOfMany('start_date');
+    }
+
+    /**
+     * @return HasMany<EmployeeRank, $this>
+     */
+    public function ranks(): HasMany
+    {
+        return $this->hasMany(EmployeeRank::class);
+    }
+
+    /**
+     * @return HasMany<EmployeeRank, $this>
+     */
+    public function currentRanks(): HasMany
+    {
+        return $this->ranks()
+            ->whereNull('end_date');
+    }
+
+    /**
+     * @return HasOne<EmployeeRank, $this>
+     */
+    public function latestCurrentAcademicRank(): HasOne
+    {
+        return $this->ranks()
+            ->one()
+            ->ofMany(['start_date' => 'max', 'id' => 'max'], function (Builder $query): void {
+                $query
+                    ->whereNull('end_date')
+                    ->where('type', EmployeeRankTypeEnum::ACADEMIC);
+            });
+    }
+
+    /**
+     * @return HasOne<EmployeeRank, $this>
+     */
+    public function latestCurrentAdministrativeRank(): HasOne
+    {
+        return $this->ranks()
+            ->one()
+            ->ofMany(['start_date' => 'max', 'id' => 'max'], function (Builder $query): void {
+                $query
+                    ->whereNull('end_date')
+                    ->where('type', EmployeeRankTypeEnum::ADMINISTRATIVE);
+            });
     }
 
     /**

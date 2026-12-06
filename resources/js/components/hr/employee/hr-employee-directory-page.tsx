@@ -1,5 +1,5 @@
-import { router } from '@inertiajs/react';
-import { Filter } from 'lucide-react';
+import { Link, router } from '@inertiajs/react';
+import { Filter, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -10,7 +10,10 @@ import {
 } from '@/components/hr/employee/hr-employee-directory-filter-sheet';
 import { HREmployeeDirectoryList } from '@/components/hr/employee/hr-employee-directory-list';
 import { Button } from '@/components/ui/button';
-import { index as employeeDirectoryRoute } from '@/routes/hr/employees';
+import {
+    create as employeeCreateRoute,
+    index as employeeDirectoryRoute,
+} from '@/routes/hr/employees';
 import type { HREmployeeDirectoryPageProps } from '@/types';
 
 const emptyFilters: HREmployeeDirectoryFilterValues = {
@@ -75,14 +78,22 @@ export function HREmployeeDirectoryPage({
                         )}
                     </p>
                 </div>
-                <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setFilterSheetOpen(true)}
-                >
-                    <Filter className="size-4" aria-hidden="true" />
-                    {t('Filter employees')}
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                    <Button asChild>
+                        <Link href={employeeCreateRoute()}>
+                            <Plus className="size-4" aria-hidden="true" />
+                            {t('Add employee')}
+                        </Link>
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setFilterSheetOpen(true)}
+                    >
+                        <Filter className="size-4" aria-hidden="true" />
+                        {t('Filter employees')}
+                    </Button>
+                </div>
             </header>
 
             <HREmployeeDirectoryList

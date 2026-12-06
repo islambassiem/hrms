@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Concerns\Employee;
 
+use App\Enums\IdentityTypeEnum;
 use App\Models\Employee\EmployeeIdentity;
+use Illuminate\Support\Fluent;
 use Illuminate\Validation\Rule;
 
 trait IdentityValidationRules
@@ -72,15 +74,38 @@ trait IdentityValidationRules
             'expiry_date' => [
                 'required',
                 Rule::date()->after('issue_date'),
+                Rule::when(
+                    fn (Fluent $input): bool => $this->isIqama($input),
+                    [Rule::date()->afterToday()],
+                ),
             ],
         ];
     }
 
     /**
-     * @return string[]
+     * @return array<mixed>
      */
     protected function identityNumber(): array
     {
-        return ['required', 'string', 'max:15'];
+        return [
+            'required',
+            'string',
+            'max:15',
+            Rule::when(
+                fn (Fluent $input): bool => $this->isIqama($input),
+                'digits:10',
+            ),
+        ];
+    }
+
+    /**
+     * @param  Fluent<string, mixed>  $input
+     */
+    private function isIqama(Fluent $input): bool
+    {
+        $identityTypeId = $input->get('identity_type_id');
+
+        return $identityTypeId === IdentityTypeEnum::IQAMA->value
+            || $identityTypeId === (string) IdentityTypeEnum::IQAMA->value;
     }
 }

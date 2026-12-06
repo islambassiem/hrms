@@ -9,6 +9,7 @@ use App\Http\Controllers\HR\EmployeeController;
 use App\Http\Controllers\HR\EmployeeEditController;
 use App\Http\Controllers\HR\EmployeeIdentityAttachmentController;
 use App\Http\Controllers\HR\EmployeeIdentityController;
+use App\Http\Controllers\HR\EmployeeOnboardingController;
 use App\Http\Controllers\HR\EmployeeQualificationAttachmentController;
 use App\Http\Controllers\HR\EmployeeQualificationController;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +21,10 @@ Route::prefix('hr')
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/employees', [EmployeeController::class, 'index'])
             ->name('employees.index');
+        Route::get('/employees/create', [EmployeeOnboardingController::class, 'create'])
+            ->name('employees.create');
+        Route::post('/employees', [EmployeeOnboardingController::class, 'store'])
+            ->name('employees.store');
         Route::get('/employees/{employee}/edit', [EmployeeEditController::class, 'edit'])
             ->name('employees.edit');
         Route::patch('/employees/{employee}', [EmployeeEditController::class, 'update'])
