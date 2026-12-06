@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\HR;
 
 use App\Concerns\HR\HREmployeeProfileUpdateValidationRules;
+use App\Enums\EmployeeRankTypeEnum;
 use App\Enums\PermissionEnum;
 use App\Models\Employee\Employee;
 use App\Models\User;
@@ -60,6 +61,29 @@ final class UpdateHREmployeeRequest extends FormRequest
                 Rule::exists('leave_policies', 'id'),
             ],
             'leave_policy_effective_date' => ['nullable', 'date', 'required_with:leave_policy_id'],
+            'rank_type' => ['nullable', Rule::enum(EmployeeRankTypeEnum::class)],
+            'academic_rank_id' => [
+                'nullable',
+                'integer',
+                'required_if:rank_type,'.EmployeeRankTypeEnum::ACADEMIC->value,
+                'prohibited_unless:rank_type,'.EmployeeRankTypeEnum::ACADEMIC->value,
+                Rule::exists('lookup_academic_ranks', 'id'),
+            ],
+            'administrative_rank_id' => [
+                'nullable',
+                'integer',
+                'required_if:rank_type,'.EmployeeRankTypeEnum::ADMINISTRATIVE->value,
+                'prohibited_unless:rank_type,'.EmployeeRankTypeEnum::ADMINISTRATIVE->value,
+                Rule::exists('lookup_administrative_ranks', 'id'),
+            ],
+            'rank_effective_date' => [
+                'nullable',
+                'date',
+                'required_with:rank_type',
+                'prohibited_unless:rank_type,'
+                    .EmployeeRankTypeEnum::ACADEMIC->value.','
+                    .EmployeeRankTypeEnum::ADMINISTRATIVE->value,
+            ],
         ];
     }
 }

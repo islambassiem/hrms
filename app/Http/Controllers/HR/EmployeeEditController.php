@@ -9,10 +9,12 @@ use App\Actions\HR\HREmployeeLeavePolicyTransferAction;
 use App\Actions\HR\HREmployeeNotificationAction;
 use App\Actions\HR\HREmployeeOrganizationTransferAction;
 use App\Actions\HR\HREmployeeProfileUpdateAction;
+use App\Actions\HR\HREmployeeRankTransferAction;
 use App\Data\HR\HREmployeeJobTitleTransferData;
 use App\Data\HR\HREmployeeLeavePolicyTransferData;
 use App\Data\HR\HREmployeeOrganizationTransferData;
 use App\Data\HR\HREmployeeProfileUpdateData;
+use App\Data\HR\HREmployeeRankTransferData;
 use App\Enums\OrganizationalUnitTypeEnum;
 use App\Http\Requests\HR\UpdateHREmployeeRequest;
 use App\Http\Resources\HR\HREmployeeEditResource;
@@ -20,6 +22,8 @@ use App\Http\Resources\Lookup\IdNameResource;
 use App\Lookups\GenderLookup;
 use App\Models\Employee\Employee;
 use App\Models\Leave\LeavePolicy;
+use App\Models\Lookup\AcademicRank;
+use App\Models\Lookup\AdministrativeRank;
 use App\Models\Lookup\Category;
 use App\Models\Lookup\Country;
 use App\Models\Lookup\JobTitle;
@@ -45,6 +49,8 @@ final class EmployeeEditController
             'user',
             'latestCurrentJobTitle.jobTitle',
             'latestCurrentLeavePolicy.policy',
+            'latestCurrentAcademicRank.academicRank',
+            'latestCurrentAdministrativeRank.administrativeRank',
         ]);
 
         return Inertia::render('hr/employees/edit', [
@@ -96,6 +102,20 @@ final class EmployeeEditController
                         ->get(['id', 'name_en', 'name_ar']),
                     $request,
                 ),
+                'academicRanks' => $this->options(
+                    AcademicRank::query()
+                        ->orderBy('sort_order')
+                        ->orderBy('id')
+                        ->get(['id', 'name_en', 'name_ar']),
+                    $request,
+                ),
+                'administrativeRanks' => $this->options(
+                    AdministrativeRank::query()
+                        ->orderBy('sort_order')
+                        ->orderBy('id')
+                        ->get(['id', 'name_en', 'name_ar']),
+                    $request,
+                ),
                 'managers' => $this->options(
                     Employee::query()
                         ->whereKeyNot($employee->id)
@@ -126,6 +146,7 @@ final class EmployeeEditController
         HREmployeeOrganizationTransferAction $organizationTransfer,
         HREmployeeJobTitleTransferAction $jobTitleTransfer,
         HREmployeeLeavePolicyTransferAction $leavePolicyTransfer,
+        HREmployeeRankTransferAction $rankTransfer,
         HREmployeeNotificationAction $employeeNotification,
     ): RedirectResponse {
         /** @var array<string, mixed> $validated */
@@ -138,6 +159,7 @@ final class EmployeeEditController
             $organizationTransfer,
             $jobTitleTransfer,
             $leavePolicyTransfer,
+            $rankTransfer,
         ): void {
             $profilePayload = [
                 ...Arr::except($validated, [
@@ -147,6 +169,10 @@ final class EmployeeEditController
                     'job_title_effective_date',
                     'leave_policy_id',
                     'leave_policy_effective_date',
+                    'rank_type',
+                    'academic_rank_id',
+                    'administrative_rank_id',
+                    'rank_effective_date',
                 ]),
                 'marital_status_id' => $employee->marital_status_id,
                 'religion_id' => $employee->religion_id,
@@ -216,6 +242,21 @@ final class EmployeeEditController
                     HREmployeeLeavePolicyTransferData::from([
                         'leave_policy_id' => $leavePolicyId,
                         'leave_policy_effective_date' => $leavePolicyEffectiveDate,
+                    ]),
+                );
+            }
+
+            $rankType = $validated['rank_type'] ?? null;
+            $rankEffectiveDate = $validated['rank_effective_date'] ?? null;
+
+            if (is_string($rankType) && is_string($rankEffectiveDate)) {
+                $rankTransfer->handle(
+                    $employee,
+                    HREmployeeRankTransferData::from([
+                        'rank_type' => $rankType,
+                        'academic_rank_id' => $validated['academic_rank_id'] ?? null,
+                        'administrative_rank_id' => $validated['administrative_rank_id'] ?? null,
+                        'rank_effective_date' => $rankEffectiveDate,
                     ]),
                 );
             }

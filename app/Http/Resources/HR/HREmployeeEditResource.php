@@ -7,6 +7,7 @@ namespace App\Http\Resources\HR;
 use App\Models\Employee\Employee;
 use App\Models\Employee\EmployeeJobTitle;
 use App\Models\Employee\EmployeeOrganization;
+use App\Models\Employee\EmployeeRank;
 use App\Models\Leave\EmployeeLeavePolicy;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -31,6 +32,12 @@ final class HREmployeeEditResource extends JsonResource
             : null;
         $leavePolicy = $this->relationLoaded('latestCurrentLeavePolicy')
             ? $this->latestCurrentLeavePolicy
+            : null;
+        $academicRank = $this->relationLoaded('latestCurrentAcademicRank')
+            ? $this->latestCurrentAcademicRank
+            : null;
+        $administrativeRank = $this->relationLoaded('latestCurrentAdministrativeRank')
+            ? $this->latestCurrentAdministrativeRank
             : null;
 
         return [
@@ -74,6 +81,16 @@ final class HREmployeeEditResource extends JsonResource
                 'id' => $leavePolicy->leave_policy_id,
                 'name' => $leavePolicy->policy?->name,
                 'startDate' => $this->dateString($leavePolicy->start_date),
+            ] : null,
+            'academicRank' => $academicRank instanceof EmployeeRank ? [
+                'id' => $academicRank->academic_rank_id,
+                'name' => $academicRank->academicRank?->name,
+                'startDate' => $this->dateString($academicRank->start_date),
+            ] : null,
+            'administrativeRank' => $administrativeRank instanceof EmployeeRank ? [
+                'id' => $administrativeRank->administrative_rank_id,
+                'name' => $administrativeRank->administrativeRank?->name,
+                'startDate' => $this->dateString($administrativeRank->start_date),
             ] : null,
         ];
     }

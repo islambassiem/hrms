@@ -47,6 +47,16 @@ export type HREmployeeEditEmployee = {
         name: string | null;
         startDate: string;
     } | null;
+    academicRank: {
+        id: number;
+        name: string | null;
+        startDate: string;
+    } | null;
+    administrativeRank: {
+        id: number;
+        name: string | null;
+        startDate: string;
+    } | null;
 };
 
 export type HREmployeeEditFormOptions = {
@@ -57,6 +67,8 @@ export type HREmployeeEditFormOptions = {
     organizations: HREmployeeEditOption[];
     jobTitles: HREmployeeEditOption[];
     leavePolicies: HREmployeeEditOption[];
+    academicRanks: HREmployeeEditOption[];
+    administrativeRanks: HREmployeeEditOption[];
     managers: HREmployeeEditOption[];
 };
 
@@ -167,4 +179,8 @@ export type HREmployeeEditFormData = {
     job_title_effective_date: string | null;
     leave_policy_id: number | null;
     leave_policy_effective_date: string | null;
+    rank_type: 'academic' | 'administrative' | null;
+    academic_rank_id: number | null;
+    administrative_rank_id: number | null;
+    rank_effective_date: string | null;
 };

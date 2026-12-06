@@ -100,14 +100,18 @@ export function HREmployeeEditForm({
             | 'department_id'
             | 'organization_id'
             | 'job_title_id'
-            | 'leave_policy_id',
+            | 'leave_policy_id'
+            | 'academic_rank_id'
+            | 'administrative_rank_id',
         value: string,
     ) => {
         const allowsEmpty =
             field === 'head_id' ||
             field === 'organization_id' ||
             field === 'job_title_id' ||
-            field === 'leave_policy_id';
+            field === 'leave_policy_id' ||
+            field === 'academic_rank_id' ||
+            field === 'administrative_rank_id';
         const selectedValue =
             allowsEmpty && value === emptyOption ? null : Number(value);
 
@@ -148,6 +152,18 @@ export function HREmployeeEditForm({
         }
 
         setField(field, selectedValue);
+    };
+
+    const setRankType = (value: string) => {
+        const rankType =
+            value === emptyOption
+                ? null
+                : (value as HREmployeeEditFormData['rank_type']);
+
+        setField('rank_type', rankType);
+        setField('academic_rank_id', null);
+        setField('administrative_rank_id', null);
+        setField('rank_effective_date', null);
     };
 
     return (
@@ -396,6 +412,123 @@ export function HREmployeeEditForm({
                             }
                             direction={i18n.dir()}
                         />
+                    </CardContent>
+                </Card>
+
+                <Card className="border-border/80 bg-sidebar shadow-xs">
+                    <CardHeader>
+                        <CardTitle>{t('Employee ranks')}</CardTitle>
+                        <CardDescription>
+                            {t(
+                                'Changing a Rank closes the current record one day before the selected effective date.',
+                            )}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-5">
+                        <div className="grid gap-4 md:grid-cols-2">
+                            <RankSummary
+                                label={t('Current academic rank')}
+                                name={employee.academicRank?.name}
+                                startDate={employee.academicRank?.startDate}
+                            />
+                            <RankSummary
+                                label={t('Current administrative rank')}
+                                name={employee.administrativeRank?.name}
+                                startDate={
+                                    employee.administrativeRank?.startDate
+                                }
+                            />
+                        </div>
+
+                        <div className="grid gap-5 md:grid-cols-2">
+                            <div className="space-y-2">
+                                <Label htmlFor="employee-rank-type">
+                                    {t('Rank type')}
+                                </Label>
+                                <Select
+                                    value={form.data.rank_type ?? emptyOption}
+                                    onValueChange={setRankType}
+                                >
+                                    <SelectTrigger
+                                        id="employee-rank-type"
+                                        dir={i18n.dir()}
+                                        aria-invalid={Boolean(
+                                            form.errors.rank_type,
+                                        )}
+                                    >
+                                        <SelectValue
+                                            placeholder={t('Select rank type')}
+                                        />
+                                    </SelectTrigger>
+                                    <SelectContent
+                                        dir={i18n.dir()}
+                                        align="start"
+                                    >
+                                        <SelectItem value={emptyOption}>
+                                            {t('Select rank type')}
+                                        </SelectItem>
+                                        <SelectItem value="academic">
+                                            {t('Academic rank')}
+                                        </SelectItem>
+                                        <SelectItem value="administrative">
+                                            {t('Administrative rank')}
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <InputError message={form.errors.rank_type} />
+                            </div>
+
+                            {form.data.rank_type === 'academic' ? (
+                                <LookupSelect
+                                    id="employee-academic-rank"
+                                    label={t('Academic rank')}
+                                    options={formOptions.academicRanks}
+                                    value={form.data.academic_rank_id}
+                                    error={form.errors.academic_rank_id}
+                                    direction={i18n.dir()}
+                                    emptyLabel={t('Select an option')}
+                                    onValueChange={(value) =>
+                                        setOption('academic_rank_id', value)
+                                    }
+                                />
+                            ) : null}
+
+                            {form.data.rank_type === 'administrative' ? (
+                                <LookupSelect
+                                    id="employee-administrative-rank"
+                                    label={t('Administrative rank')}
+                                    options={formOptions.administrativeRanks}
+                                    value={form.data.administrative_rank_id}
+                                    error={form.errors.administrative_rank_id}
+                                    direction={i18n.dir()}
+                                    emptyLabel={t('Select an option')}
+                                    onValueChange={(value) =>
+                                        setOption(
+                                            'administrative_rank_id',
+                                            value,
+                                        )
+                                    }
+                                />
+                            ) : null}
+
+                            {form.data.rank_type !== null ? (
+                                <TextField
+                                    id="rank-effective-date"
+                                    label={t('Rank effective date')}
+                                    type="date"
+                                    value={form.data.rank_effective_date ?? ''}
+                                    error={form.errors.rank_effective_date}
+                                    onChange={(value) =>
+                                        setField(
+                                            'rank_effective_date',
+                                            value || null,
+                                        )
+                                    }
+                                    direction={i18n.dir()}
+                                    required
+                                />
+                            ) : null}
+                        </div>
                     </CardContent>
                 </Card>
 
@@ -683,9 +816,13 @@ export function HREmployeeEditForm({
                             {t('Confirm employee update')}
                         </DialogTitle>
                         <DialogDescription>
-                            {t(
-                                'Review the employee profile and assignment changes before saving.',
-                            )}
+                            {form.data.rank_type === null
+                                ? t(
+                                      'Review the employee profile and assignment changes before saving.',
+                                  )
+                                : t(
+                                      'The current rank record will close one day before the selected effective date.',
+                                  )}
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
@@ -727,6 +864,32 @@ function ManagementLink({
                 </Link>
             </Button>
             <p className="text-muted-foreground mt-2 text-sm">{description}</p>
+        </div>
+    );
+}
+
+function RankSummary({
+    label,
+    name,
+    startDate,
+}: {
+    label: string;
+    name: string | null | undefined;
+    startDate: string | null | undefined;
+}) {
+    const { t } = useTranslation();
+
+    return (
+        <div className="border-border/70 bg-background rounded-lg border p-4">
+            <p className="text-muted-foreground text-sm">{label}</p>
+            <p className="text-foreground mt-1 font-medium">
+                {name ?? t('Not assigned')}
+            </p>
+            <p className="text-muted-foreground mt-1 text-sm">
+                {startDate
+                    ? t('Effective date: {{date}}', { date: startDate })
+                    : t('No effective date recorded')}
+            </p>
         </div>
     );
 }
@@ -855,5 +1018,9 @@ function toFormData(employee: HREmployeeEditEmployee): HREmployeeEditFormData {
         job_title_effective_date: employee.jobTitle?.startDate ?? null,
         leave_policy_id: employee.leavePolicy?.id ?? null,
         leave_policy_effective_date: employee.leavePolicy?.startDate ?? null,
+        rank_type: null,
+        academic_rank_id: null,
+        administrative_rank_id: null,
+        rank_effective_date: null,
     };
 }

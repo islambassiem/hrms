@@ -673,5 +673,16 @@
     "Discard changes?": "تجاهل التغييرات؟",
     "Your unsaved employee information will be lost.": "ستفقد معلومات الموظف غير المحفوظة.",
     "Keep editing": "متابعة التحرير",
-    "Discard changes": "تجاهل التغييرات"
+    "Discard changes": "تجاهل التغييرات",
+    "Employee ranks": "رتب الموظف",
+    "Changing a Rank closes the current record one day before the selected effective date.": "يُغلق تغيير الرتبة السجل الحالي قبل يوم واحد من تاريخ السريان المحدد.",
+    "Current academic rank": "الرتبة الأكاديمية الحالية",
+    "Current administrative rank": "الرتبة الإدارية الحالية",
+    "Select rank type": "اختر نوع الرتبة",
+    "Rank effective date": "تاريخ سريان الرتبة",
+    "Effective date: {{date}}": "تاريخ السريان: {{date}}",
+    "No effective date recorded": "لا يوجد تاريخ سريان مسجل",
+    "Select a different rank to create a new assignment.": "اختر رتبة مختلفة لإنشاء تعيين جديد.",
+    "The effective date must be after the current rank start date.": "يجب أن يكون تاريخ السريان بعد تاريخ بداية الرتبة الحالية.",
+    "The current rank record will close one day before the selected effective date.": "سيُغلق سجل الرتبة الحالي قبل يوم واحد من تاريخ السريان المحدد."
 }

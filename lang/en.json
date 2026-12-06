@@ -673,5 +673,16 @@
     "Discard changes?": "Discard changes?",
     "Your unsaved employee information will be lost.": "Your unsaved employee information will be lost.",
     "Keep editing": "Keep editing",
-    "Discard changes": "Discard changes"
+    "Discard changes": "Discard changes",
+    "Employee ranks": "Employee ranks",
+    "Changing a Rank closes the current record one day before the selected effective date.": "Changing a Rank closes the current record one day before the selected effective date.",
+    "Current academic rank": "Current academic rank",
+    "Current administrative rank": "Current administrative rank",
+    "Select rank type": "Select rank type",
+    "Rank effective date": "Rank effective date",
+    "Effective date: {{date}}": "Effective date: {{date}}",
+    "No effective date recorded": "No effective date recorded",
+    "Select a different rank to create a new assignment.": "Select a different rank to create a new assignment.",
+    "The effective date must be after the current rank start date.": "The effective date must be after the current rank start date.",
+    "The current rank record will close one day before the selected effective date.": "The current rank record will close one day before the selected effective date."
 }
