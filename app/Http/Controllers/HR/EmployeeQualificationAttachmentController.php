@@ -6,6 +6,8 @@ namespace App\Http\Controllers\HR;
 
 use App\Actions\AttachMediaAction;
 use App\Actions\DeleteMediaAction;
+use App\Actions\HR\HREmployeeNotificationAction;
+use App\Actions\Media\StreamAuthorizedMediaAction;
 use App\Http\Requests\HR\HREmployeeQualificationAttachmentRequest;
 use App\Models\Employee\Employee;
 use App\Models\Media;
@@ -13,6 +15,7 @@ use App\Models\Qualifications\Qualification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use UnexpectedValueException;
 
@@ -22,6 +25,7 @@ final class EmployeeQualificationAttachmentController
         HREmployeeQualificationAttachmentRequest $request,
         Employee $employee,
         Qualification $qualification,
+        HREmployeeNotificationAction $employeeNotification,
     ): RedirectResponse {
         $qualification = $this->qualificationFor($employee, $qualification);
         $attachments = $request->file('attachments');
@@ -34,6 +38,7 @@ final class EmployeeQualificationAttachmentController
 
         /** @var array<int, UploadedFile> $attachments */
         resolve(AttachMediaAction::class)->handle($qualification, $attachments);
+        $employeeNotification->handle($employee);
 
         Inertia::flash('toast', [
             'type' => 'success',
@@ -47,12 +52,14 @@ final class EmployeeQualificationAttachmentController
         Employee $employee,
         Qualification $qualification,
         Media $media,
+        HREmployeeNotificationAction $employeeNotification,
     ): RedirectResponse {
         $qualification = $this->qualificationFor($employee, $qualification);
 
         throw_unless($this->belongsToQualification($media, $qualification), NotFoundHttpException::class);
 
         resolve(DeleteMediaAction::class)->handle($media);
+        $employeeNotification->handle($employee);
 
         Inertia::flash('toast', [
             'type' => 'success',
@@ -60,6 +67,19 @@ final class EmployeeQualificationAttachmentController
         ]);
 
         return back();
+    }
+
+    public function show(
+        Employee $employee,
+        Qualification $qualification,
+        Media $media,
+        StreamAuthorizedMediaAction $streamMedia,
+    ): StreamedResponse {
+        $qualification = $this->qualificationFor($employee, $qualification);
+
+        throw_unless($this->belongsToQualification($media, $qualification), NotFoundHttpException::class);
+
+        return $streamMedia->handle($media);
     }
 
     private function qualificationFor(

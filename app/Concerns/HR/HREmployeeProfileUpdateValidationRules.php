@@ -80,6 +80,12 @@ trait HREmployeeProfileUpdateValidationRules
                 'max:255',
                 Rule::unique('employees', 'email')->ignore($employee->id),
             ],
+            'official_email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($employee->user_id),
+            ],
         ];
     }
 }

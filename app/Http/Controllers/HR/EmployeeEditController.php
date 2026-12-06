@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\HR;
 
+use App\Actions\HR\HREmployeeJobTitleTransferAction;
+use App\Actions\HR\HREmployeeLeavePolicyTransferAction;
+use App\Actions\HR\HREmployeeNotificationAction;
 use App\Actions\HR\HREmployeeOrganizationTransferAction;
 use App\Actions\HR\HREmployeeProfileUpdateAction;
+use App\Data\HR\HREmployeeJobTitleTransferData;
+use App\Data\HR\HREmployeeLeavePolicyTransferData;
 use App\Data\HR\HREmployeeOrganizationTransferData;
 use App\Data\HR\HREmployeeProfileUpdateData;
 use App\Enums\OrganizationalUnitTypeEnum;
@@ -14,12 +19,16 @@ use App\Http\Resources\HR\HREmployeeEditResource;
 use App\Http\Resources\Lookup\IdNameResource;
 use App\Lookups\GenderLookup;
 use App\Models\Employee\Employee;
+use App\Models\Leave\LeavePolicy;
 use App\Models\Lookup\Category;
 use App\Models\Lookup\Country;
+use App\Models\Lookup\JobTitle;
 use App\Models\Lookup\OrganizationalUnit;
 use App\Models\Organization\Organization;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -31,7 +40,12 @@ final class EmployeeEditController
         Employee $employee,
         GenderLookup $genders,
     ): Response {
-        $employee->loadMissing('sponsorship');
+        $employee->loadMissing([
+            'sponsorship',
+            'user',
+            'latestCurrentJobTitle.jobTitle',
+            'latestCurrentLeavePolicy.policy',
+        ]);
 
         return Inertia::render('hr/employees/edit', [
             'employee' => HREmployeeEditResource::make($employee)->resolve($request),
@@ -68,6 +82,20 @@ final class EmployeeEditController
                         ->get(['id', 'name_en', 'name_ar']),
                     $request,
                 ),
+                'jobTitles' => $this->options(
+                    JobTitle::query()
+                        ->orderBy('sort_order')
+                        ->orderBy('id')
+                        ->get(['id', 'name_en', 'name_ar']),
+                    $request,
+                ),
+                'leavePolicies' => $this->options(
+                    LeavePolicy::query()
+                        ->orderBy('name_en')
+                        ->orderBy('id')
+                        ->get(['id', 'name_en', 'name_ar']),
+                    $request,
+                ),
                 'managers' => $this->options(
                     Employee::query()
                         ->whereKeyNot($employee->id)
@@ -96,6 +124,9 @@ final class EmployeeEditController
         Employee $employee,
         HREmployeeProfileUpdateAction $profileUpdate,
         HREmployeeOrganizationTransferAction $organizationTransfer,
+        HREmployeeJobTitleTransferAction $jobTitleTransfer,
+        HREmployeeLeavePolicyTransferAction $leavePolicyTransfer,
+        HREmployeeNotificationAction $employeeNotification,
     ): RedirectResponse {
         /** @var array<string, mixed> $validated */
         $validated = $request->validated();
@@ -105,9 +136,18 @@ final class EmployeeEditController
             $validated,
             $profileUpdate,
             $organizationTransfer,
+            $jobTitleTransfer,
+            $leavePolicyTransfer,
         ): void {
             $profilePayload = [
-                ...$validated,
+                ...Arr::except($validated, [
+                    'organization_id',
+                    'organization_start_date',
+                    'job_title_id',
+                    'job_title_effective_date',
+                    'leave_policy_id',
+                    'leave_policy_effective_date',
+                ]),
                 'marital_status_id' => $employee->marital_status_id,
                 'religion_id' => $employee->religion_id,
                 'special_need_id' => $employee->special_need_id,
@@ -122,24 +162,66 @@ final class EmployeeEditController
             $organizationId = $validated['organization_id'] ?? null;
             $organizationStartDate = $validated['organization_start_date'] ?? null;
 
-            if (! is_int($organizationId) || ! is_string($organizationStartDate)) {
-                return;
+            if (is_int($organizationId) && is_string($organizationStartDate)) {
+                $currentSponsorship = $employee->sponsorship()->first();
+
+                if ($currentSponsorship?->organization_id !== $organizationId) {
+                    $organizationTransfer->handle(
+                        $employee,
+                        HREmployeeOrganizationTransferData::from([
+                            'organization_id' => $organizationId,
+                            'start_date' => $organizationStartDate,
+                        ]),
+                    );
+                }
             }
 
-            $currentSponsorship = $employee->sponsorship()->first();
+            $jobTitleId = $validated['job_title_id'] ?? null;
+            $jobTitleEffectiveDate = $validated['job_title_effective_date'] ?? null;
+            $currentJobTitle = $employee->latestCurrentJobTitle()->first();
 
-            if ($currentSponsorship?->organization_id === $organizationId) {
-                return;
+            if (
+                is_int($jobTitleId)
+                && is_string($jobTitleEffectiveDate)
+                && (
+                    $currentJobTitle === null
+                    || $currentJobTitle->job_title_id !== $jobTitleId
+                    || CarbonImmutable::parse($currentJobTitle->start_date)->toDateString() !== $jobTitleEffectiveDate
+                )
+            ) {
+                $jobTitleTransfer->handle(
+                    $employee,
+                    HREmployeeJobTitleTransferData::from([
+                        'job_title_id' => $jobTitleId,
+                        'job_title_effective_date' => $jobTitleEffectiveDate,
+                    ]),
+                );
             }
 
-            $organizationTransfer->handle(
-                $employee,
-                HREmployeeOrganizationTransferData::from([
-                    'organization_id' => $organizationId,
-                    'start_date' => $organizationStartDate,
-                ]),
-            );
+            $leavePolicyId = $validated['leave_policy_id'] ?? null;
+            $leavePolicyEffectiveDate = $validated['leave_policy_effective_date'] ?? null;
+            $currentLeavePolicy = $employee->latestCurrentLeavePolicy()->first();
+
+            if (
+                is_int($leavePolicyId)
+                && is_string($leavePolicyEffectiveDate)
+                && (
+                    $currentLeavePolicy === null
+                    || $currentLeavePolicy->leave_policy_id !== $leavePolicyId
+                    || CarbonImmutable::parse($currentLeavePolicy->start_date)->toDateString() !== $leavePolicyEffectiveDate
+                )
+            ) {
+                $leavePolicyTransfer->handle(
+                    $employee,
+                    HREmployeeLeavePolicyTransferData::from([
+                        'leave_policy_id' => $leavePolicyId,
+                        'leave_policy_effective_date' => $leavePolicyEffectiveDate,
+                    ]),
+                );
+            }
         });
+
+        $employeeNotification->handle($employee);
 
         Inertia::flash('toast', [
             'type' => 'success',

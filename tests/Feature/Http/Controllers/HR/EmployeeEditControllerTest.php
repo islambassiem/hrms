@@ -5,10 +5,16 @@ declare(strict_types=1);
 use App\Enums\OrganizationalUnitTypeEnum;
 use App\Enums\PermissionEnum;
 use App\Models\Employee\Employee;
+use App\Models\Employee\EmployeeJobTitle;
 use App\Models\Employee\EmployeeOrganization;
+use App\Models\Leave\EmployeeLeavePolicy;
+use App\Models\Leave\LeavePolicy;
+use App\Models\Lookup\JobTitle;
 use App\Models\Lookup\OrganizationalUnit;
 use App\Models\Organization\Organization;
 use App\Models\User;
+use App\Notifications\Employee\EmployeeRecordUpdatedNotification;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Permission;
 
@@ -65,6 +71,7 @@ test('authorized HR users receive a typed employee edit contract and database-ba
             ->where('employee.id', $employee->id)
             ->where('employee.profile.employeeCode', '500123')
             ->where('employee.profile.departmentId', $department->id)
+            ->where('employee.profile.officialEmail', $employee->user()->firstOrFail()->email)
             ->where('employee.sponsorship.organizationId', $organization->id)
             ->where('employee.sponsorship.startDate', '2020-09-01')
             ->has('formOptions.departments')
@@ -72,6 +79,8 @@ test('authorized HR users receive a typed employee edit contract and database-ba
             ->has('formOptions.categories')
             ->has('formOptions.nationalities')
             ->has('formOptions.organizations')
+            ->has('formOptions.jobTitles')
+            ->has('formOptions.leavePolicies')
             ->has('formOptions.managers'),
         );
 });
@@ -94,8 +103,25 @@ test('authorized HR users can update an employee and transfer their organization
         'start_date' => '2020-09-01',
         'end_date' => null,
     ]);
+    $previousJobTitle = JobTitle::factory()->create();
+    $nextJobTitle = JobTitle::factory()->create();
+    $currentJobTitle = EmployeeJobTitle::factory()->create([
+        'employee_id' => $employee->id,
+        'job_title_id' => $previousJobTitle->id,
+        'start_date' => '2020-09-01',
+        'end_date' => null,
+    ]);
+    $previousLeavePolicy = LeavePolicy::factory()->create();
+    $nextLeavePolicy = LeavePolicy::factory()->create();
+    $currentLeavePolicy = EmployeeLeavePolicy::factory()->create([
+        'employee_id' => $employee->id,
+        'leave_policy_id' => $previousLeavePolicy->id,
+        'start_date' => '2020-09-01',
+        'end_date' => null,
+    ]);
     $hrUser = User::factory()->create();
     $hrUser->givePermissionTo(Permission::findOrCreate(PermissionEnum::HR_PAGE->value, 'web'));
+    Notification::fake();
 
     $this->actingAs($hrUser)
         ->patch(route('hr.employees.update', $employee), employeeUpdatePayload($employee, [
@@ -104,6 +130,11 @@ test('authorized HR users can update an employee and transfer their organization
             'joining_date' => '2020-09-01',
             'organization_id' => $nextOrganization->id,
             'organization_start_date' => '2025-06-01',
+            'job_title_id' => $nextJobTitle->id,
+            'job_title_effective_date' => '2025-06-01',
+            'leave_policy_id' => $nextLeavePolicy->id,
+            'leave_policy_effective_date' => '2025-06-01',
+            'official_email' => 'updated.official@example.test',
         ]))
         ->assertRedirect(route('hr.employees.edit', $employee))
         ->assertInertiaFlash('toast.type', 'success')
@@ -113,6 +144,10 @@ test('authorized HR users can update an employee and transfer their organization
         ->and($employee->is_active)->toBe(1)
         ->and($currentSponsorship->refresh()->end_date?->toDateString())->toBe('2025-05-31');
 
+    expect($employee->user()->firstOrFail()->email)->toBe('updated.official@example.test')
+        ->and($currentJobTitle->refresh()->end_date?->toDateString())->toBe('2025-05-31')
+        ->and($currentLeavePolicy->refresh()->end_date?->toDateString())->toBe('2025-05-31');
+
     $successor = EmployeeOrganization::query()
         ->where('employee_id', $employee->id)
         ->where('organization_id', $nextOrganization->id)
@@ -120,6 +155,27 @@ test('authorized HR users can update an employee and transfer their organization
         ->sole();
 
     expect($successor->start_date->toDateString())->toBe('2025-06-01');
+
+    expect(EmployeeJobTitle::query()
+        ->where('employee_id', $employee->id)
+        ->where('job_title_id', $nextJobTitle->id)
+        ->whereNull('end_date')
+        ->sole()
+        ->start_date
+        ->toDateString())->toBe('2025-06-01');
+
+    expect(EmployeeLeavePolicy::query()
+        ->where('employee_id', $employee->id)
+        ->where('leave_policy_id', $nextLeavePolicy->id)
+        ->whereNull('end_date')
+        ->sole()
+        ->start_date
+        ->toDateString())->toBe('2025-06-01');
+
+    Notification::assertSentTo(
+        $employee->user()->firstOrFail(),
+        EmployeeRecordUpdatedNotification::class,
+    );
 });
 
 test('the HR employee update route rejects browser-provided active status', function (): void {
@@ -158,6 +214,7 @@ function employeeUpdatePayload(Employee $employee, array $overrides = []): array
         'category_id' => $employee->category_id,
         'department_id' => $employee->department_id,
         'email' => $employee->email,
+        'official_email' => $employee->user()->firstOrFail()->email,
         'phone' => $employee->phone,
         'date_of_birth' => $employee->date_of_birth?->toDateString(),
         'joining_date' => $employee->joining_date?->toDateString(),

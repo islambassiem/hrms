@@ -1,4 +1,4 @@
-import { FileText, Paperclip } from 'lucide-react';
+import { Eye, FileText, Paperclip } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -12,10 +12,12 @@ import type { QualificationAttachment } from '@/types';
 
 type QualificationAttachmentListCardProps = {
     attachments: QualificationAttachment[];
+    attachmentViewUrl?: (attachment: QualificationAttachment) => string;
 };
 
 export function QualificationAttachmentListCard({
     attachments,
+    attachmentViewUrl,
 }: QualificationAttachmentListCardProps) {
     const { t, i18n } = useTranslation();
 
@@ -69,6 +71,20 @@ export function QualificationAttachmentListCard({
                                               )}
                                     </p>
                                 </div>
+                                {attachmentViewUrl ? (
+                                    <a
+                                        href={attachmentViewUrl(attachment)}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="text-muted-foreground hover:text-foreground ms-auto inline-flex shrink-0 items-center gap-1 text-sm font-medium"
+                                    >
+                                        <Eye
+                                            className="size-4"
+                                            aria-hidden="true"
+                                        />
+                                        {t('View document')}
+                                    </a>
+                                ) : null}
                             </li>
                         ))}
                     </ul>

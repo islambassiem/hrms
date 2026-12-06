@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models\Leave;
 
 use App\Concerns\UserStamp;
+use Carbon\CarbonImmutable;
 use Database\Factories\Leave\EmployeeLeavePolicyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -21,6 +22,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'updated_by',
 ])]
 #[Table('leave_employee_policies')]
+/**
+ * @property-read CarbonImmutable $start_date
+ * @property-read CarbonImmutable|null $end_date
+ */
 final class EmployeeLeavePolicy extends Model
 {
     /** @use HasFactory<EmployeeLeavePolicyFactory> */

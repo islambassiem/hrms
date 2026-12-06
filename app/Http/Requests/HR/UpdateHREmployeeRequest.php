@@ -46,6 +46,20 @@ final class UpdateHREmployeeRequest extends FormRequest
                 Rule::exists('organizations', 'id'),
             ],
             'organization_start_date' => ['nullable', 'date', 'required_with:organization_id'],
+            'job_title_id' => [
+                'nullable',
+                'integer',
+                'required_with:job_title_effective_date',
+                Rule::exists('lookup_job_titles', 'id'),
+            ],
+            'job_title_effective_date' => ['nullable', 'date', 'required_with:job_title_id'],
+            'leave_policy_id' => [
+                'nullable',
+                'integer',
+                'required_with:leave_policy_effective_date',
+                Rule::exists('leave_policies', 'id'),
+            ],
+            'leave_policy_effective_date' => ['nullable', 'date', 'required_with:leave_policy_id'],
         ];
     }
 }

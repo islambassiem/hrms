@@ -1,4 +1,4 @@
-import { FileText } from 'lucide-react';
+import { Eye, FileText, Paperclip } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -40,7 +40,7 @@ export function IdentificationDocumentsCard({
                         {identifications.map((identification) => (
                             <div
                                 key={identification.id}
-                                className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0"
+                                className="flex flex-wrap items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0"
                             >
                                 <div className="min-w-0">
                                     <dt className="text-foreground text-sm font-medium">
@@ -59,6 +59,50 @@ export function IdentificationDocumentsCard({
                                         ) ?? t('No expiry date')}
                                     </span>
                                 </dd>
+                                {identification.attachments.length > 0 ? (
+                                    <dd className="w-full sm:w-auto">
+                                        <ul
+                                            className="flex flex-wrap gap-2"
+                                            aria-label={t(
+                                                'Identification documents',
+                                            )}
+                                        >
+                                            {identification.attachments.map(
+                                                (attachment) => (
+                                                    <li key={attachment.id}>
+                                                        <a
+                                                            href={
+                                                                attachment.viewUrl
+                                                            }
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs font-medium"
+                                                        >
+                                                            <Paperclip
+                                                                className="size-3"
+                                                                aria-hidden="true"
+                                                            />
+                                                            <span className="max-w-28 truncate">
+                                                                {
+                                                                    attachment.name
+                                                                }
+                                                            </span>
+                                                            <Eye
+                                                                className="size-3"
+                                                                aria-hidden="true"
+                                                            />
+                                                            <span className="sr-only">
+                                                                {t(
+                                                                    'View document',
+                                                                )}
+                                                            </span>
+                                                        </a>
+                                                    </li>
+                                                ),
+                                            )}
+                                        </ul>
+                                    </dd>
+                                ) : null}
                             </div>
                         ))}
                     </dl>

@@ -15,6 +15,7 @@ import {
     edit as editQualification,
     index as qualificationsIndex,
 } from '@/routes/qualifications';
+import qualificationAttachments from '@/routes/qualifications/attachments';
 import type { EmployeeQualification, QualificationLookup } from '@/types';
 
 import { QualificationAttachmentListCard } from './qualification-attachment-list-card';
@@ -26,11 +27,17 @@ type QualificationDetailsPageProps = {
 };
 
 type QualificationDetailsRoutes = {
+    attachmentView: (
+        qualification: EmployeeQualification,
+        attachment: EmployeeQualification['attachments'][number],
+    ) => string;
     edit: (qualification: EmployeeQualification) => string;
     index: string;
 };
 
 const employeeQualificationRoutes: QualificationDetailsRoutes = {
+    attachmentView: (qualification, attachment) =>
+        qualificationAttachments.show({ qualification, media: attachment }).url,
     edit: (qualification) => editQualification(qualification).url,
     index: qualificationsIndex().url,
 };
@@ -160,6 +167,9 @@ export function QualificationDetailsPage({
 
             <QualificationAttachmentListCard
                 attachments={qualification.attachments}
+                attachmentViewUrl={(attachment) =>
+                    routes.attachmentView(qualification, attachment)
+                }
             />
         </div>
     );

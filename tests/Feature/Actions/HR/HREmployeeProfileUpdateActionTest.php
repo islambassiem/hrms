@@ -34,6 +34,22 @@ test('HR can update an employee profile with a historical joining date without c
         ->and($updatedEmployee->is_active)->toBe(1);
 });
 
+test('HR profile updates change the official user email and clear its verification timestamp', function (): void {
+    $employee = Employee::factory()->create();
+    $user = $employee->user()->firstOrFail();
+    $user->forceFill(['email_verified_at' => now()])->save();
+
+    resolve(HREmployeeProfileUpdateAction::class)->handle(
+        $employee,
+        profileUpdateData($employee, [
+            'official_email' => 'official.updated@example.test',
+        ]),
+    );
+
+    expect($user->refresh()->email)->toBe('official.updated@example.test')
+        ->and($user->email_verified_at)->toBeNull();
+});
+
 test('HR profile updates reject a duplicate employee code without mutating the employee', function (): void {
     $employee = Employee::factory()->create();
     $existingEmployee = Employee::factory()->create();
@@ -76,6 +92,7 @@ function profileUpdateData(Employee $employee, array $overrides = []): HREmploye
         'special_need_id' => $employee->special_need_id,
         'place_of_birth_id' => $employee->place_of_birth_id,
         'email' => $employee->email,
+        'official_email' => $employee->user()->firstOrFail()->email,
         'phone' => $employee->phone,
         'date_of_birth' => $employee->date_of_birth?->toDateString(),
         'joining_date' => $employee->joining_date?->toDateString(),

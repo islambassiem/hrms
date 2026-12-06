@@ -8,6 +8,7 @@ import {
     edit,
     index as qualificationsIndex,
 } from '@/routes/hr/employees/qualifications';
+import qualificationAttachments from '@/routes/hr/employees/qualifications/attachments';
 import type { HREmployeeQualificationShowPageProps } from '@/types';
 
 export default function Show({
@@ -22,6 +23,12 @@ export default function Show({
             <QualificationDetailsPage
                 qualification={qualification}
                 routes={{
+                    attachmentView: (currentQualification, attachment) =>
+                        qualificationAttachments.show({
+                            employee,
+                            qualification: currentQualification,
+                            media: attachment,
+                        }).url,
                     edit: (currentQualification) =>
                         edit({
                             employee,

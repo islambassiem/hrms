@@ -8,6 +8,7 @@ use App\Concerns\UserStamp;
 use App\Enums\IdentityTypeEnum;
 use App\Enums\LeaveTypeEnum;
 use App\Enums\OrganizationalUnitTypeEnum;
+use App\Models\Leave\EmployeeLeavePolicy;
 use App\Models\Leave\LeaveBalance;
 use App\Models\Lookup\Gender;
 use App\Models\Lookup\OrganizationalUnit;
@@ -122,6 +123,33 @@ final class Employee extends Model
     }
 
     /**
+     * @return HasMany<EmployeeLeavePolicy, $this>
+     */
+    public function leavePolicies(): HasMany
+    {
+        return $this->hasMany(EmployeeLeavePolicy::class);
+    }
+
+    /**
+     * @return HasMany<EmployeeLeavePolicy, $this>
+     */
+    public function currentLeavePolicies(): HasMany
+    {
+        return $this->leavePolicies()
+            ->whereNull('end_date');
+    }
+
+    /**
+     * @return HasOne<EmployeeLeavePolicy, $this>
+     */
+    public function latestCurrentLeavePolicy(): HasOne
+    {
+        return $this->currentLeavePolicies()
+            ->one()
+            ->latestOfMany('start_date');
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
@@ -188,6 +216,14 @@ final class Employee extends Model
     public function identifications(): HasMany
     {
         return $this->hasMany(EmployeeIdentity::class);
+    }
+
+    /**
+     * @return HasOne<EmployeeAddress, $this>
+     */
+    public function address(): HasOne
+    {
+        return $this->hasOne(EmployeeAddress::class);
     }
 
     /**

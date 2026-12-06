@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\HR;
 
+use App\Actions\HR\HREmployeeNotificationAction;
 use App\Actions\Qualification\QualificationCreateAction;
 use App\Actions\Qualification\QualificationUpdateAction;
 use App\Data\Qualification\QualificationData;
@@ -43,11 +44,13 @@ final class EmployeeQualificationController
         StoreHREmployeeQualificationRequest $request,
         Employee $employee,
         QualificationCreateAction $createQualification,
+        HREmployeeNotificationAction $employeeNotification,
     ): RedirectResponse {
         $createQualification->handle(
             QualificationData::from($request),
             $request->file('attachments'),
         );
+        $employeeNotification->handle($employee);
 
         Inertia::flash('toast', [
             'type' => 'success',
@@ -85,10 +88,12 @@ final class EmployeeQualificationController
         Employee $employee,
         Qualification $qualification,
         QualificationUpdateAction $updateQualification,
+        HREmployeeNotificationAction $employeeNotification,
     ): RedirectResponse {
         $qualification = $this->qualificationFor($employee, $qualification);
 
         $updateQualification->handle($qualification, QualificationData::from($request));
+        $employeeNotification->handle($employee);
 
         Inertia::flash('toast', [
             'type' => 'success',

@@ -1,7 +1,15 @@
 import { Link, useForm } from '@inertiajs/react';
 import type { FormDataKeys, FormDataValues } from '@inertiajs/core';
-import { Award, CircleAlert, Pencil, Save, ShieldCheck } from 'lucide-react';
-import type { FormEvent } from 'react';
+import {
+    Award,
+    CircleAlert,
+    IdCard,
+    MapPin,
+    Pencil,
+    Save,
+    ShieldCheck,
+} from 'lucide-react';
+import type { FormEvent, ReactNode } from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -37,6 +45,8 @@ import {
     index as employeesIndexRoute,
     update as updateEmployeeRoute,
 } from '@/routes/hr/employees';
+import { edit as editAddressRoute } from '@/routes/hr/employees/address';
+import { index as identitiesIndexRoute } from '@/routes/hr/employees/identities';
 import { index as qualificationsIndexRoute } from '@/routes/hr/employees/qualifications';
 import type {
     HREmployeeEditEmployee,
@@ -88,10 +98,16 @@ export function HREmployeeEditForm({
             | 'nationality_id'
             | 'category_id'
             | 'department_id'
-            | 'organization_id',
+            | 'organization_id'
+            | 'job_title_id'
+            | 'leave_policy_id',
         value: string,
     ) => {
-        const allowsEmpty = field === 'head_id' || field === 'organization_id';
+        const allowsEmpty =
+            field === 'head_id' ||
+            field === 'organization_id' ||
+            field === 'job_title_id' ||
+            field === 'leave_policy_id';
         const selectedValue =
             allowsEmpty && value === emptyOption ? null : Number(value);
 
@@ -101,6 +117,30 @@ export function HREmployeeEditForm({
                 'organization_start_date',
                 selectedValue === employee.sponsorship?.organizationId
                     ? employee.sponsorship.startDate
+                    : null,
+            );
+
+            return;
+        }
+
+        if (field === 'job_title_id') {
+            setField('job_title_id', selectedValue);
+            setField(
+                'job_title_effective_date',
+                selectedValue === employee.jobTitle?.id
+                    ? employee.jobTitle.startDate
+                    : null,
+            );
+
+            return;
+        }
+
+        if (field === 'leave_policy_id') {
+            setField('leave_policy_id', selectedValue);
+            setField(
+                'leave_policy_effective_date',
+                selectedValue === employee.leavePolicy?.id
+                    ? employee.leavePolicy.startDate
                     : null,
             );
 
@@ -163,8 +203,20 @@ export function HREmployeeEditForm({
                             direction="ltr"
                         />
                         <TextField
-                            id="employee-email"
-                            label={t('Employee contact email')}
+                            id="official-email"
+                            label={t('Official email')}
+                            type="email"
+                            value={form.data.official_email}
+                            error={form.errors.official_email}
+                            onChange={(value) =>
+                                setField('official_email', value)
+                            }
+                            required
+                            direction="ltr"
+                        />
+                        <TextField
+                            id="personal-email"
+                            label={t('Personal email')}
                             type="email"
                             value={form.data.email}
                             error={form.errors.email}
@@ -277,6 +329,71 @@ export function HREmployeeEditForm({
                                 setField('date_of_birth', value)
                             }
                             required
+                            direction={i18n.dir()}
+                        />
+                    </CardContent>
+                </Card>
+
+                <Card className="border-border/80 bg-sidebar shadow-xs">
+                    <CardHeader>
+                        <CardTitle>{t('Current assignments')}</CardTitle>
+                        <CardDescription>
+                            {t(
+                                'Changing an assignment closes the current record one day before the selected effective date.',
+                            )}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid gap-5 md:grid-cols-2">
+                        <LookupSelect
+                            id="employee-job-title"
+                            label={t('Current job title')}
+                            options={formOptions.jobTitles}
+                            value={form.data.job_title_id}
+                            error={form.errors.job_title_id}
+                            direction={i18n.dir()}
+                            emptyLabel={t('Not selected')}
+                            onValueChange={(value) =>
+                                setOption('job_title_id', value)
+                            }
+                        />
+                        <TextField
+                            id="job-title-effective-date"
+                            label={t('Job title effective date')}
+                            type="date"
+                            value={form.data.job_title_effective_date ?? ''}
+                            error={form.errors.job_title_effective_date}
+                            onChange={(value) =>
+                                setField(
+                                    'job_title_effective_date',
+                                    value || null,
+                                )
+                            }
+                            direction={i18n.dir()}
+                        />
+                        <LookupSelect
+                            id="employee-leave-policy"
+                            label={t('Current leave policy')}
+                            options={formOptions.leavePolicies}
+                            value={form.data.leave_policy_id}
+                            error={form.errors.leave_policy_id}
+                            direction={i18n.dir()}
+                            emptyLabel={t('Not selected')}
+                            onValueChange={(value) =>
+                                setOption('leave_policy_id', value)
+                            }
+                        />
+                        <TextField
+                            id="leave-policy-effective-date"
+                            label={t('Leave policy effective date')}
+                            type="date"
+                            value={form.data.leave_policy_effective_date ?? ''}
+                            error={form.errors.leave_policy_effective_date}
+                            onChange={(value) =>
+                                setField(
+                                    'leave_policy_effective_date',
+                                    value || null,
+                                )
+                            }
                             direction={i18n.dir()}
                         />
                     </CardContent>
@@ -490,26 +607,46 @@ export function HREmployeeEditForm({
                                 setField('blood_type', value || null)
                             }
                         />
-                        <div className="md:col-span-2">
-                            <Button asChild variant="outline">
-                                <Link
-                                    href={
-                                        qualificationsIndexRoute(employee.id)
-                                            .url
-                                    }
-                                >
+                        <div className="grid gap-4 sm:grid-cols-3 md:col-span-2">
+                            <ManagementLink
+                                description={t(
+                                    'Manage this employee’s qualification records.',
+                                )}
+                                href={qualificationsIndexRoute(employee.id).url}
+                                icon={
                                     <Award
                                         className="size-4"
                                         aria-hidden="true"
                                     />
-                                    {t('Manage qualifications')}
-                                </Link>
-                            </Button>
-                            <p className="text-muted-foreground mt-2 text-sm">
-                                {t(
-                                    'Manage this employee’s qualification records.',
+                                }
+                                label={t('Manage qualifications')}
+                            />
+                            <ManagementLink
+                                description={t(
+                                    'Manage the employee’s optional address record.',
                                 )}
-                            </p>
+                                href={editAddressRoute(employee.id).url}
+                                icon={
+                                    <MapPin
+                                        className="size-4"
+                                        aria-hidden="true"
+                                    />
+                                }
+                                label={t('Manage address')}
+                            />
+                            <ManagementLink
+                                description={t(
+                                    'Manage the employee’s Iqama and Passport records.',
+                                )}
+                                href={identitiesIndexRoute(employee.id).url}
+                                icon={
+                                    <IdCard
+                                        className="size-4"
+                                        aria-hidden="true"
+                                    />
+                                }
+                                label={t('Manage identities')}
+                            />
                         </div>
                     </CardContent>
                 </Card>
@@ -547,7 +684,7 @@ export function HREmployeeEditForm({
                         </DialogTitle>
                         <DialogDescription>
                             {t(
-                                'Review the employee profile and organization transfer details before saving.',
+                                'Review the employee profile and assignment changes before saving.',
                             )}
                         </DialogDescription>
                     </DialogHeader>
@@ -567,6 +704,30 @@ export function HREmployeeEditForm({
                 </DialogContent>
             </Dialog>
         </AppPage>
+    );
+}
+
+function ManagementLink({
+    description,
+    href,
+    icon,
+    label,
+}: {
+    description: string;
+    href: string;
+    icon: ReactNode;
+    label: string;
+}) {
+    return (
+        <div>
+            <Button asChild variant="outline" className="w-full">
+                <Link href={href}>
+                    {icon}
+                    {label}
+                </Link>
+            </Button>
+            <p className="text-muted-foreground mt-2 text-sm">{description}</p>
+        </div>
     );
 }
 
@@ -679,7 +840,8 @@ function toFormData(employee: HREmployeeEditEmployee): HREmployeeEditFormData {
         nationality_id: profile.nationalityId,
         category_id: profile.categoryId,
         department_id: profile.departmentId,
-        email: profile.email,
+        email: profile.personalEmail,
+        official_email: profile.officialEmail ?? '',
         phone: profile.phone,
         date_of_birth: profile.dateOfBirth ?? '',
         joining_date: profile.joiningDate ?? '',
@@ -689,5 +851,9 @@ function toFormData(employee: HREmployeeEditEmployee): HREmployeeEditFormData {
         blood_type: profile.bloodType,
         organization_id: sponsorship?.organizationId ?? null,
         organization_start_date: sponsorship?.startDate ?? null,
+        job_title_id: employee.jobTitle?.id ?? null,
+        job_title_effective_date: employee.jobTitle?.startDate ?? null,
+        leave_policy_id: employee.leavePolicy?.id ?? null,
+        leave_policy_effective_date: employee.leavePolicy?.startDate ?? null,
     };
 }

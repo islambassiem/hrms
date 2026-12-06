@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Resources\HR;
 
 use App\Models\Employee\Employee;
+use App\Models\Employee\EmployeeJobTitle;
 use App\Models\Employee\EmployeeOrganization;
+use App\Models\Leave\EmployeeLeavePolicy;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Illuminate\Http\Request;
@@ -21,6 +24,13 @@ final class HREmployeeEditResource extends JsonResource
     {
         $sponsorship = $this->relationLoaded('sponsorship')
             ? $this->sponsorship
+            : null;
+        $user = $this->relationLoaded('user') ? $this->user : null;
+        $jobTitle = $this->relationLoaded('latestCurrentJobTitle')
+            ? $this->latestCurrentJobTitle
+            : null;
+        $leavePolicy = $this->relationLoaded('latestCurrentLeavePolicy')
+            ? $this->latestCurrentLeavePolicy
             : null;
 
         return [
@@ -40,7 +50,8 @@ final class HREmployeeEditResource extends JsonResource
                 'nationalityId' => $this->nationality_id,
                 'categoryId' => $this->category_id,
                 'departmentId' => $this->department_id,
-                'email' => $this->email,
+                'personalEmail' => $this->email,
+                'officialEmail' => $user instanceof User ? $user->email : null,
                 'phone' => $this->phone,
                 'dateOfBirth' => $this->dateString($this->date_of_birth),
                 'joiningDate' => $this->dateString($this->joining_date),
@@ -53,6 +64,16 @@ final class HREmployeeEditResource extends JsonResource
             'sponsorship' => $sponsorship instanceof EmployeeOrganization ? [
                 'organizationId' => $sponsorship->organization_id,
                 'startDate' => $this->dateString($sponsorship->start_date),
+            ] : null,
+            'jobTitle' => $jobTitle instanceof EmployeeJobTitle ? [
+                'id' => $jobTitle->job_title_id,
+                'name' => $jobTitle->jobTitle?->name,
+                'startDate' => $this->dateString($jobTitle->start_date),
+            ] : null,
+            'leavePolicy' => $leavePolicy instanceof EmployeeLeavePolicy ? [
+                'id' => $leavePolicy->leave_policy_id,
+                'name' => $leavePolicy->policy?->name,
+                'startDate' => $this->dateString($leavePolicy->start_date),
             ] : null,
         ];
     }

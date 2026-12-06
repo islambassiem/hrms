@@ -1,4 +1,4 @@
-import { FileText, Paperclip, Trash2, X } from 'lucide-react';
+import { Eye, FileText, Paperclip, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import InputError from '@/components/input-error';
@@ -18,6 +18,7 @@ type QualificationAttachmentsCardProps = {
     attachments: File[];
     attachmentError?: string;
     existingAttachments?: QualificationAttachment[];
+    existingAttachmentViewUrl?: (attachment: QualificationAttachment) => string;
     inputKey: number;
     disabled?: boolean;
     removingAttachmentId?: number | null;
@@ -25,12 +26,14 @@ type QualificationAttachmentsCardProps = {
     onAttachmentsChange: (attachments: File[]) => void;
     onRemoveSelectedAttachment: (index: number) => void;
     onRemoveExistingAttachment?: (attachment: QualificationAttachment) => void;
+    context?: 'identity' | 'qualification';
 };
 
 export function QualificationAttachmentsCard({
     attachments,
     attachmentError,
     existingAttachments,
+    existingAttachmentViewUrl,
     inputKey,
     disabled = false,
     removingAttachmentId = null,
@@ -38,9 +41,13 @@ export function QualificationAttachmentsCard({
     onAttachmentsChange,
     onRemoveSelectedAttachment,
     onRemoveExistingAttachment,
+    context = 'qualification',
 }: QualificationAttachmentsCardProps) {
     const { t } = useTranslation();
     const hasExistingAttachments = existingAttachments !== undefined;
+    const existingAttachmentHeadingId = `${context}-existing-attachments`;
+    const newAttachmentHeadingId = `${context}-new-attachments`;
+    const attachmentInputId = `${context}-attachments`;
 
     return (
         <Card className="border-border/80 bg-sidebar shadow-xs">
@@ -52,9 +59,13 @@ export function QualificationAttachmentsCard({
                     <div className="space-y-1">
                         <CardTitle>{t('Attachments')}</CardTitle>
                         <CardDescription>
-                            {t(
-                                'Add documents that support this qualification.',
-                            )}
+                            {context === 'identity'
+                                ? t(
+                                      'Add documents that support this identity record.',
+                                  )
+                                : t(
+                                      'Add documents that support this qualification.',
+                                  )}
                         </CardDescription>
                     </div>
                 </div>
@@ -62,12 +73,12 @@ export function QualificationAttachmentsCard({
             <CardContent className="space-y-5">
                 {hasExistingAttachments ? (
                     <section
-                        aria-labelledby="qualification-existing-attachments"
+                        aria-labelledby={existingAttachmentHeadingId}
                         className="space-y-3"
                     >
                         <div className="space-y-1">
                             <h2
-                                id="qualification-existing-attachments"
+                                id={existingAttachmentHeadingId}
                                 className="font-medium"
                             >
                                 {t('Existing attachments')}
@@ -95,32 +106,60 @@ export function QualificationAttachmentsCard({
                                             mimeType={attachment.mime_type}
                                             sizeBytes={attachment.size_bytes}
                                         />
-                                        {onRemoveExistingAttachment ? (
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                size="sm"
-                                                disabled={
-                                                    disabled ||
-                                                    removingAttachmentId !==
-                                                        null
-                                                }
-                                                onClick={() =>
-                                                    onRemoveExistingAttachment(
-                                                        attachment,
-                                                    )
-                                                }
-                                            >
-                                                <Trash2
-                                                    className="size-4"
-                                                    aria-hidden="true"
-                                                />
-                                                {removingAttachmentId ===
-                                                attachment.id
-                                                    ? t('Removing attachment')
-                                                    : t('Remove attachment')}
-                                            </Button>
-                                        ) : null}
+                                        <div className="flex flex-wrap gap-2">
+                                            {existingAttachmentViewUrl ? (
+                                                <Button
+                                                    asChild
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                >
+                                                    <a
+                                                        href={existingAttachmentViewUrl(
+                                                            attachment,
+                                                        )}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                    >
+                                                        <Eye
+                                                            className="size-4"
+                                                            aria-hidden="true"
+                                                        />
+                                                        {t('View document')}
+                                                    </a>
+                                                </Button>
+                                            ) : null}
+                                            {onRemoveExistingAttachment ? (
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    disabled={
+                                                        disabled ||
+                                                        removingAttachmentId !==
+                                                            null
+                                                    }
+                                                    onClick={() =>
+                                                        onRemoveExistingAttachment(
+                                                            attachment,
+                                                        )
+                                                    }
+                                                >
+                                                    <Trash2
+                                                        className="size-4"
+                                                        aria-hidden="true"
+                                                    />
+                                                    {removingAttachmentId ===
+                                                    attachment.id
+                                                        ? t(
+                                                              'Removing attachment',
+                                                          )
+                                                        : t(
+                                                              'Remove attachment',
+                                                          )}
+                                                </Button>
+                                            ) : null}
+                                        </div>
                                     </li>
                                 ))}
                             </ul>
@@ -129,14 +168,11 @@ export function QualificationAttachmentsCard({
                 ) : null}
 
                 <section
-                    aria-labelledby="qualification-new-attachments"
+                    aria-labelledby={newAttachmentHeadingId}
                     className="space-y-3"
                 >
                     <div className="space-y-1">
-                        <h2
-                            id="qualification-new-attachments"
-                            className="font-medium"
-                        >
+                        <h2 id={newAttachmentHeadingId} className="font-medium">
                             {t('Add attachments')}
                         </h2>
                         <p className="text-muted-foreground text-sm">
@@ -147,12 +183,12 @@ export function QualificationAttachmentsCard({
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="qualification-attachments">
+                        <Label htmlFor={attachmentInputId}>
                             {t('Select attachments')}
                         </Label>
                         <Input
                             key={inputKey}
-                            id="qualification-attachments"
+                            id={attachmentInputId}
                             type="file"
                             accept=".pdf,.png,.jpeg,.jpg"
                             multiple
@@ -163,7 +199,7 @@ export function QualificationAttachmentsCard({
                                     Boolean(getAttachmentError(index)),
                                 ),
                             )}
-                            aria-describedby="qualification-attachments-help"
+                            aria-describedby={`${attachmentInputId}-help`}
                             onChange={(event) =>
                                 onAttachmentsChange(
                                     Array.from(event.target.files ?? []),
@@ -171,7 +207,7 @@ export function QualificationAttachmentsCard({
                             }
                         />
                         <p
-                            id="qualification-attachments-help"
+                            id={`${attachmentInputId}-help`}
                             className="text-muted-foreground text-sm"
                         >
                             {t('You can add up to five files.')}

@@ -11,6 +11,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * @mixin Employee
@@ -77,6 +78,21 @@ class DashboardResource extends JsonResource
                         'type' => $identification->type?->name,
                         'number' => $identification->identity_number,
                         'expiryDate' => $expiryDate?->toDateString(),
+                        'attachments' => $identification->getMedia()
+                            ->map(
+                                fn (Media $media): array => [
+                                    'id' => $media->id,
+                                    'name' => $media->file_name,
+                                    'sizeBytes' => (int) $media->size,
+                                    'mimeType' => $media->mime_type,
+                                    'viewUrl' => route('identities.attachments.show', [
+                                        'identity' => $identification,
+                                        'media' => $media,
+                                    ]),
+                                ],
+                            )
+                            ->values()
+                            ->all(),
                     ];
                 }
             )->values()

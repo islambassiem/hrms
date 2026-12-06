@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
 #[Fillable([
     'employee_id',
@@ -26,12 +28,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read CarbonImmutable|null $issue_date
  * @property-read CarbonImmutable|null $expiry_date
  */
-final class EmployeeIdentity extends Model
+final class EmployeeIdentity extends Model implements HasMedia
 {
     /** @use HasFactory<EmployeeIdentityFactory> */
     use HasFactory;
 
+    use InteractsWithMedia;
     use UserStamp;
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('default')
+            ->useDisk('local');
+    }
 
     /**
      * @return array<string, string>

@@ -11,7 +11,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function (): void {
-    Storage::fake(config('media-library.disk_name'));
+    Storage::fake('local');
 });
 
 test('employee can append multiple attachments to their qualification', function (): void {
@@ -188,6 +188,58 @@ test('employee can remove media belonging to their qualification', function (): 
         ->assertSessionHas('success', __('Attachment deleted successfully'));
 
     expect(Media::query()->find($media->id))->toBeNull();
+});
+
+test('employee can stream media belonging to their qualification', function (): void {
+    $employee = Employee::factory()->create();
+    $qualification = Qualification::factory()->create([
+        'employee_id' => $employee->id,
+    ]);
+    $user = User::query()->findOrFail($employee->user_id);
+    resolve(AttachMediaAction::class)->handle(
+        $qualification,
+        UploadedFile::fake()->create(
+            'degree-certificate.pdf',
+            128,
+            'application/pdf',
+        ),
+    );
+    $media = $qualification->getFirstMedia();
+
+    expect($media)->toBeInstanceOf(Media::class);
+
+    $response = $this->actingAs($user)
+        ->get(route('qualifications.attachments.show', [
+            'qualification' => $qualification,
+            'media' => $media,
+        ]))
+        ->assertOk();
+
+    expect($response->headers->get('content-disposition'))->toStartWith('inline');
+});
+
+test('employee cannot stream another employee qualification media', function (): void {
+    $employee = Employee::factory()->create();
+    $qualification = Qualification::factory()->create();
+    $user = User::query()->findOrFail($employee->user_id);
+    resolve(AttachMediaAction::class)->handle(
+        $qualification,
+        UploadedFile::fake()->create(
+            'other-degree-certificate.pdf',
+            128,
+            'application/pdf',
+        ),
+    );
+    $media = $qualification->getFirstMedia();
+
+    expect($media)->toBeInstanceOf(Media::class);
+
+    $this->actingAs($user)
+        ->get(route('qualifications.attachments.show', [
+            'qualification' => $qualification,
+            'media' => $media,
+        ]))
+        ->assertForbidden();
 });
 
 test('employee cannot remove a different qualification media through their qualification route', function (): void {

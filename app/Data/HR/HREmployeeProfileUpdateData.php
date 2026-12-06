@@ -34,6 +34,7 @@ final class HREmployeeProfileUpdateData extends Data
         public ?int $special_need_id,
         public ?int $place_of_birth_id,
         public string $email,
+        public string $official_email,
         public ?string $phone,
         #[WithCast(DateTimeInterfaceCast::class, 'Y-m-d')]
         public CarbonImmutable $date_of_birth,

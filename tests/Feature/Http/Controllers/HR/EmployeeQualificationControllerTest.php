@@ -6,14 +6,16 @@ use App\Enums\PermissionEnum;
 use App\Models\Employee\Employee;
 use App\Models\Qualifications\Qualification;
 use App\Models\User;
+use App\Notifications\Employee\EmployeeRecordUpdatedNotification;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Permission;
 
 beforeEach(function (): void {
     $this->withoutVite();
-    Storage::fake(config('media-library.disk_name'));
+    Storage::fake('local');
 });
 
 test('guests are redirected from the HR employee qualifications index', function (): void {
@@ -79,6 +81,8 @@ test('HR can create a qualification for the selected employee with attachments',
         'is_authenticated' => true,
     ]);
 
+    Notification::fake();
+
     $this->actingAs(hrUser())
         ->post(route('hr.employees.qualifications.store', $employee), [
             ...$qualification->toArray(),
@@ -99,6 +103,11 @@ test('HR can create a qualification for the selected employee with attachments',
 
     expect($createdQualification->is_authenticated)->toBeFalse()
         ->and($createdQualification->getMedia())->toHaveCount(1);
+
+    Notification::assertSentTo(
+        $employee->user()->firstOrFail(),
+        EmployeeRecordUpdatedNotification::class,
+    );
 });
 
 test('HR cannot view or update a qualification outside the selected employee route', function (): void {
@@ -133,6 +142,8 @@ test('HR can update a selected employee qualification without changing ownership
         'is_authenticated' => false,
     ]);
 
+    Notification::fake();
+
     $this->actingAs(hrUser())
         ->put(route('hr.employees.qualifications.update', [
             'employee' => $employee,
@@ -145,6 +156,11 @@ test('HR can update a selected employee qualification without changing ownership
         ->and($qualification->is_authenticated)->toBeTrue()
         ->and($qualification->institution_name)
         ->toBe('Updated Employee Qualification University');
+
+    Notification::assertSentTo(
+        $employee->user()->firstOrFail(),
+        EmployeeRecordUpdatedNotification::class,
+    );
 });
 
 test('HR can append and remove attachments only within the selected employee qualification', function (): void {
@@ -153,6 +169,7 @@ test('HR can append and remove attachments only within the selected employee qua
         'employee_id' => $employee->id,
     ]);
     $hrUser = hrUser();
+    Notification::fake();
 
     $this->actingAs($hrUser)
         ->post(route('hr.employees.qualifications.attachments.store', [
@@ -182,6 +199,57 @@ test('HR can append and remove attachments only within the selected employee qua
         ->assertInertiaFlash('toast.message', __('Attachment deleted successfully'));
 
     expect($qualification->fresh()->getMedia())->toHaveCount(0);
+
+    Notification::assertSentTo(
+        $employee->user()->firstOrFail(),
+        EmployeeRecordUpdatedNotification::class,
+    );
+});
+
+test('HR can stream only attachment media nested beneath the selected qualification', function (): void {
+    $employee = Employee::factory()->create();
+    $qualification = Qualification::factory()->create([
+        'employee_id' => $employee->id,
+    ]);
+    $otherQualification = Qualification::factory()->create([
+        'employee_id' => $employee->id,
+    ]);
+    $hrUser = hrUser();
+
+    $this->actingAs($hrUser)
+        ->post(route('hr.employees.qualifications.attachments.store', [
+            'employee' => $employee,
+            'qualification' => $qualification,
+        ]), [
+            'attachments' => [
+                UploadedFile::fake()->create(
+                    'qualification-certificate.pdf',
+                    128,
+                    'application/pdf',
+                ),
+            ],
+        ])
+        ->assertRedirectBack();
+
+    $media = $qualification->fresh()->getMedia()->sole();
+
+    $response = $this->actingAs($hrUser)
+        ->get(route('hr.employees.qualifications.attachments.show', [
+            'employee' => $employee,
+            'qualification' => $qualification,
+            'media' => $media,
+        ]))
+        ->assertOk();
+
+    expect($response->headers->get('content-disposition'))->toStartWith('inline');
+
+    $this->actingAs($hrUser)
+        ->get(route('hr.employees.qualifications.attachments.show', [
+            'employee' => $employee,
+            'qualification' => $otherQualification,
+            'media' => $media,
+        ]))
+        ->assertNotFound();
 });
 
 function hrUser(): User
