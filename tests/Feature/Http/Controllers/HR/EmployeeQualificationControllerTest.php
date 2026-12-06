@@ -40,7 +40,7 @@ test('authorized HR users receive only the selected employee qualifications', fu
         'employee_id' => $employee->id,
     ]);
     Qualification::factory()->create();
-    $hrUser = hrUser();
+    $hrUser = qualificationHrUser();
 
     $this->actingAs($hrUser)
         ->get(route('hr.employees.qualifications.index', $employee))
@@ -56,7 +56,7 @@ test('authorized HR users receive only the selected employee qualifications', fu
 test('authorized HR users receive database-backed qualification form options', function (): void {
     $employee = Employee::factory()->create();
 
-    $this->actingAs(hrUser())
+    $this->actingAs(qualificationHrUser())
         ->get(route('hr.employees.qualifications.create', $employee))
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
@@ -83,7 +83,7 @@ test('HR can create a qualification for the selected employee with attachments',
 
     Notification::fake();
 
-    $this->actingAs(hrUser())
+    $this->actingAs(qualificationHrUser())
         ->post(route('hr.employees.qualifications.store', $employee), [
             ...$qualification->toArray(),
             'attachments' => [
@@ -113,7 +113,7 @@ test('HR can create a qualification for the selected employee with attachments',
 test('HR cannot view or update a qualification outside the selected employee route', function (): void {
     $employee = Employee::factory()->create();
     $otherQualification = Qualification::factory()->create();
-    $hrUser = hrUser();
+    $hrUser = qualificationHrUser();
 
     $this->actingAs($hrUser)
         ->get(route('hr.employees.qualifications.show', [
@@ -144,7 +144,7 @@ test('HR can update a selected employee qualification without changing ownership
 
     Notification::fake();
 
-    $this->actingAs(hrUser())
+    $this->actingAs(qualificationHrUser())
         ->put(route('hr.employees.qualifications.update', [
             'employee' => $employee,
             'qualification' => $qualification,
@@ -168,7 +168,7 @@ test('HR can append and remove attachments only within the selected employee qua
     $qualification = Qualification::factory()->create([
         'employee_id' => $employee->id,
     ]);
-    $hrUser = hrUser();
+    $hrUser = qualificationHrUser();
     Notification::fake();
 
     $this->actingAs($hrUser)
@@ -214,7 +214,7 @@ test('HR can stream only attachment media nested beneath the selected qualificat
     $otherQualification = Qualification::factory()->create([
         'employee_id' => $employee->id,
     ]);
-    $hrUser = hrUser();
+    $hrUser = qualificationHrUser();
 
     $this->actingAs($hrUser)
         ->post(route('hr.employees.qualifications.attachments.store', [
@@ -252,7 +252,7 @@ test('HR can stream only attachment media nested beneath the selected qualificat
         ->assertNotFound();
 });
 
-function hrUser(): User
+function qualificationHrUser(): User
 {
     $user = User::factory()->create();
     $user->givePermissionTo(Permission::findOrCreate(PermissionEnum::HR_PAGE->value, 'web'));
