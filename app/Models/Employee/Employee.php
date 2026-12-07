@@ -318,6 +318,14 @@ final class Employee extends Model
     }
 
     /**
+     * @return HasMany<EmployeeOrganizationalUnit, $this>
+     */
+    public function organizationalUnitAssignments(): HasMany
+    {
+        return $this->hasMany(EmployeeOrganizationalUnit::class);
+    }
+
+    /**
      * @return HasMany<Employee, $this>
      */
     public function subordinates(): HasMany
