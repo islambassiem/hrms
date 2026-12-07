@@ -35,6 +35,15 @@ export type EmployeeDashboardIdentification = {
     type: string | null;
     number: string;
     expiryDate: string | null;
+    attachments: EmployeeDashboardIdentityAttachment[];
+};
+
+export type EmployeeDashboardIdentityAttachment = {
+    id: number;
+    name: string;
+    sizeBytes: number;
+    mimeType: string | null;
+    viewUrl: string;
 };
 
 export type EmployeeDashboardLeaveRequest = {

@@ -6,6 +6,7 @@ namespace App\Models\Employee;
 
 use App\Concerns\UserStamp;
 use App\Models\Lookup\JobTitle;
+use Carbon\CarbonImmutable;
 use Database\Factories\Employee\EmployeeJobTitleFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,6 +21,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'created_by',
     'updated_by',
 ])]
+/**
+ * @property-read CarbonImmutable $start_date
+ * @property-read CarbonImmutable|null $end_date
+ */
 final class EmployeeJobTitle extends Model
 {
     /** @use HasFactory<EmployeeJobTitleFactory> */

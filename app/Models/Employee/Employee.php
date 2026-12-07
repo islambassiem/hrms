@@ -9,12 +9,14 @@ use App\Enums\EmployeeRankTypeEnum;
 use App\Enums\IdentityTypeEnum;
 use App\Enums\LeaveTypeEnum;
 use App\Enums\OrganizationalUnitTypeEnum;
+use App\Models\Leave\EmployeeLeavePolicy;
 use App\Models\Leave\LeaveBalance;
 use App\Models\Lookup\Gender;
 use App\Models\Lookup\OrganizationalUnit;
 use App\Models\Payroll\Salary\EmployeeSalaryRevision;
 use App\Models\Qualifications\Qualification;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Database\Factories\Employee\EmployeeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -58,7 +60,13 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'created_by',
     'updated_by',
 ])]
-/** @use UserStamp<Employee> */
+/**
+ * @property-read CarbonImmutable|null $date_of_birth
+ * @property-read CarbonImmutable|null $joining_date
+ * @property-read CarbonImmutable|null $leaving_date
+ *
+ * @use UserStamp<Employee>
+ */
 final class Employee extends Model
 {
     /** @use HasFactory<EmployeeFactory> */
@@ -112,6 +120,33 @@ final class Employee extends Model
     public function latestCurrentJobTitle(): HasOne
     {
         return $this->currentJobTitles()
+            ->one()
+            ->latestOfMany('start_date');
+    }
+
+    /**
+     * @return HasMany<EmployeeLeavePolicy, $this>
+     */
+    public function leavePolicies(): HasMany
+    {
+        return $this->hasMany(EmployeeLeavePolicy::class);
+    }
+
+    /**
+     * @return HasMany<EmployeeLeavePolicy, $this>
+     */
+    public function currentLeavePolicies(): HasMany
+    {
+        return $this->leavePolicies()
+            ->whereNull('end_date');
+    }
+
+    /**
+     * @return HasOne<EmployeeLeavePolicy, $this>
+     */
+    public function latestCurrentLeavePolicy(): HasOne
+    {
+        return $this->currentLeavePolicies()
             ->one()
             ->latestOfMany('start_date');
     }
@@ -228,6 +263,14 @@ final class Employee extends Model
     public function identifications(): HasMany
     {
         return $this->hasMany(EmployeeIdentity::class);
+    }
+
+    /**
+     * @return HasOne<EmployeeAddress, $this>
+     */
+    public function address(): HasOne
+    {
+        return $this->hasOne(EmployeeAddress::class);
     }
 
     /**

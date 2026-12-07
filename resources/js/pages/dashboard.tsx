@@ -6,6 +6,7 @@ import { EmployeeSummaryCard } from '@/components/dashboard/employee-summary-car
 import { IdentificationDocumentsCard } from '@/components/dashboard/identification-documents-card';
 import { PendingRegularLeaveRequestsCard } from '@/components/dashboard/pending-regular-leave-requests-card';
 import { UpcomingApprovedRegularLeaveCard } from '@/components/dashboard/upcoming-approved-regular-leave-card';
+import { AppPage } from '@/components/app-page';
 import { dashboard } from '@/routes';
 import type { EmployeeDashboardPageProps, SharedData } from '@/types';
 
@@ -18,43 +19,39 @@ export default function Dashboard({
     return (
         <>
             <Head title={t('Employee dashboard')} />
-            <div className="bg-background w-full">
-                <div className="mx-auto flex w-full max-w-360 flex-col gap-6 p-4 sm:p-6">
-                    <EmployeeSummaryCard
-                        employee={employeeDashboard}
-                        avatar={auth.user.avatar}
-                        employeeCode={auth.user.employee_code}
-                    />
-                    {employeeDashboard ? (
-                        <>
-                            <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                                <AnnualLeaveCard
-                                    balance={
-                                        employeeDashboard.annualLeaveBalance
-                                    }
-                                />
-                                <IdentificationDocumentsCard
-                                    identifications={
-                                        employeeDashboard.identifications
-                                    }
-                                />
-                            </section>
-                            <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                                <PendingRegularLeaveRequestsCard
-                                    requests={
-                                        employeeDashboard.pendingRegularLeaveRequests
-                                    }
-                                />
-                                <UpcomingApprovedRegularLeaveCard
-                                    leave={
-                                        employeeDashboard.upcomingApprovedRegularLeave
-                                    }
-                                />
-                            </section>
-                        </>
-                    ) : null}
-                </div>
-            </div>
+            <AppPage>
+                <EmployeeSummaryCard
+                    employee={employeeDashboard}
+                    avatar={auth.user.avatar}
+                    employeeCode={auth.user.employee_code}
+                />
+                {employeeDashboard ? (
+                    <>
+                        <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                            <AnnualLeaveCard
+                                balance={employeeDashboard.annualLeaveBalance}
+                            />
+                            <IdentificationDocumentsCard
+                                identifications={
+                                    employeeDashboard.identifications
+                                }
+                            />
+                        </section>
+                        <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                            <PendingRegularLeaveRequestsCard
+                                requests={
+                                    employeeDashboard.pendingRegularLeaveRequests
+                                }
+                            />
+                            <UpcomingApprovedRegularLeaveCard
+                                leave={
+                                    employeeDashboard.upcomingApprovedRegularLeave
+                                }
+                            />
+                        </section>
+                    </>
+                ) : null}
+            </AppPage>
         </>
     );
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Employee\DashboardController;
 use App\Http\Controllers\Employee\FamilyVisitController;
+use App\Http\Controllers\Employee\IdentityAttachmentController;
 use App\Http\Controllers\Employee\LeaveController;
 use App\Http\Controllers\Employee\LetterController;
 use App\Http\Controllers\Employee\QualificationAttachmentController;
@@ -27,6 +28,10 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
         ->name('qualifications.attachments.')
         ->group(function (): void {
             Route::post('/', [QualificationAttachmentController::class, 'store'])->name('store');
+            Route::get('{media}', [QualificationAttachmentController::class, 'show'])->name('show');
             Route::delete('{media}', [QualificationAttachmentController::class, 'destroy'])->name('destroy');
         });
+
+    Route::get('identities/{identity}/attachments/{media}', [IdentityAttachmentController::class, 'show'])
+        ->name('identities.attachments.show');
 });

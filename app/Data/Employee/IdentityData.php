@@ -6,6 +6,8 @@ namespace App\Data\Employee;
 
 use App\Concerns\Employee\IdentityValidationRules;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\WithCast;
+use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
 use Spatie\LaravelData\Data;
 
 final class IdentityData extends Data
@@ -17,7 +19,9 @@ final class IdentityData extends Data
         public int $identity_type_id,
         public string $identity_number,
         public ?string $place_of_issue = null,
+        #[WithCast(DateTimeInterfaceCast::class, 'Y-m-d')]
         public ?CarbonImmutable $issue_date = null,
+        #[WithCast(DateTimeInterfaceCast::class, 'Y-m-d')]
         public ?CarbonImmutable $expiry_date = null,
     ) {}
 }

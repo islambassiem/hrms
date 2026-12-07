@@ -34,7 +34,11 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { QualificationAttachmentsCard } from '@/components/qualification/qualification-attachments-card';
-import { index, store, update } from '@/routes/qualifications';
+import {
+    index as qualificationsIndex,
+    store as storeQualification,
+    update as updateQualification,
+} from '@/routes/qualifications';
 import qualificationAttachments from '@/routes/qualifications/attachments';
 import type {
     QualificationAttachment,
@@ -50,6 +54,32 @@ type QualificationFormProps = {
     mode: 'create' | 'edit';
     options: QualificationFormOptions;
     qualification?: EmployeeQualification;
+    context?: 'employee' | 'hr';
+    routes?: Partial<QualificationFormRoutes>;
+};
+
+type QualificationFormRoutes = {
+    attachmentDestroy: (
+        qualification: EmployeeQualification,
+        attachment: QualificationAttachment,
+    ) => string;
+    attachmentStore: (qualification: EmployeeQualification) => string;
+    index: string;
+    store: string;
+    update: (qualification: EmployeeQualification) => string;
+};
+
+const employeeQualificationRoutes: QualificationFormRoutes = {
+    attachmentDestroy: (qualification, attachment) =>
+        qualificationAttachments.destroy({
+            qualification,
+            media: attachment,
+        }).url,
+    attachmentStore: (qualification) =>
+        qualificationAttachments.store(qualification).url,
+    index: qualificationsIndex().url,
+    store: storeQualification().url,
+    update: (qualification) => updateQualification(qualification).url,
 };
 
 type LookupField =
@@ -67,8 +97,14 @@ export function QualificationForm({
     mode,
     options,
     qualification,
+    context = 'employee',
+    routes: suppliedRoutes,
 }: QualificationFormProps) {
     const { t, i18n } = useTranslation();
+    const routes: QualificationFormRoutes = {
+        ...employeeQualificationRoutes,
+        ...suppliedRoutes,
+    };
     const form = useForm<QualificationFormData>(
         qualification
             ? formDataFromQualification(qualification)
@@ -103,7 +139,7 @@ export function QualificationForm({
 
         if (isEditing && qualification) {
             form.transform(({ attachments: _attachments, ...data }) => data);
-            form.put(update(qualification).url, {
+            form.put(routes.update(qualification), {
                 preserveScroll: true,
                 onSuccess: () => {
                     if (appendAttachmentsForm.data.attachments.length === 0) {
@@ -111,7 +147,7 @@ export function QualificationForm({
                     }
 
                     appendAttachmentsForm.post(
-                        qualificationAttachments.store(qualification).url,
+                        routes.attachmentStore(qualification),
                         {
                             forceFormData: true,
                             preserveScroll: true,
@@ -124,7 +160,7 @@ export function QualificationForm({
             return;
         }
 
-        form.post(store().url, {
+        form.post(routes.store, {
             forceFormData: true,
             preserveScroll: true,
             onSuccess: resetCreateAttachments,
@@ -158,16 +194,10 @@ export function QualificationForm({
 
         setRemovingAttachmentId(attachment.id);
 
-        router.delete(
-            qualificationAttachments.destroy({
-                qualification,
-                media: attachment,
-            }).url,
-            {
-                preserveScroll: true,
-                onFinish: () => setRemovingAttachmentId(null),
-            },
-        );
+        router.delete(routes.attachmentDestroy(qualification, attachment), {
+            preserveScroll: true,
+            onFinish: () => setRemovingAttachmentId(null),
+        });
     };
 
     const selectedAttachments = isEditing
@@ -205,17 +235,27 @@ export function QualificationForm({
                     </h1>
                     <p className="text-muted-foreground text-sm">
                         {isEditing
-                            ? t(
-                                  'Update your education or professional credential details.',
-                              )
-                            : t(
-                                  'Add your education or professional credentials to your employee profile.',
-                              )}
+                            ? context === 'hr'
+                                ? t(
+                                      'Update this employee’s education or professional credential details.',
+                                  )
+                                : t(
+                                      'Update your education or professional credential details.',
+                                  )
+                            : context === 'hr'
+                              ? t(
+                                    'Add education or professional credentials to this employee profile.',
+                                )
+                              : t(
+                                    'Add your education or professional credentials to your employee profile.',
+                                )}
                     </p>
                 </div>
 
                 <Button asChild variant="outline" className="w-full sm:w-auto">
-                    <Link href={index()}>{t('Back to qualifications')}</Link>
+                    <Link href={routes.index}>
+                        {t('Back to qualifications')}
+                    </Link>
                 </Button>
             </header>
 
@@ -499,7 +539,7 @@ export function QualificationForm({
                     </CardContent>
                     <CardFooter className="justify-end gap-3 border-t pt-6">
                         <Button asChild type="button" variant="outline">
-                            <Link href={index()}>{t('Cancel')}</Link>
+                            <Link href={routes.index}>{t('Cancel')}</Link>
                         </Button>
                         <Button
                             type="submit"

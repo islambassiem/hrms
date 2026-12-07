@@ -19,7 +19,10 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { create, show } from '@/routes/qualifications';
+import {
+    create as createQualification,
+    show as showQualification,
+} from '@/routes/qualifications';
 import type { EmployeeQualification } from '@/types';
 
 import { formatQualificationDate } from './qualification-formatters';
@@ -27,13 +30,28 @@ import { formatQualificationDate } from './qualification-formatters';
 type QualificationIndexPageProps = {
     qualifications: EmployeeQualification[];
     canCreate: boolean;
+    context?: 'employee' | 'hr';
+    routes?: QualificationIndexRoutes;
+};
+
+type QualificationIndexRoutes = {
+    create: string;
+    show: (qualification: EmployeeQualification) => string;
+};
+
+const employeeQualificationRoutes: QualificationIndexRoutes = {
+    create: createQualification().url,
+    show: (qualification) => showQualification(qualification).url,
 };
 
 export function QualificationIndexPage({
     qualifications,
     canCreate,
+    context = 'employee',
+    routes: suppliedRoutes,
 }: QualificationIndexPageProps) {
     const { t, i18n } = useTranslation();
+    const routes = suppliedRoutes ?? employeeQualificationRoutes;
 
     return (
         <div
@@ -46,13 +64,19 @@ export function QualificationIndexPage({
                         {t('Qualifications')}
                     </h1>
                     <p className="text-muted-foreground text-sm">
-                        {t('Review and manage your education and credentials.')}
+                        {context === 'hr'
+                            ? t(
+                                  'Review and manage this employee’s education and credentials.',
+                              )
+                            : t(
+                                  'Review and manage your education and credentials.',
+                              )}
                     </p>
                 </div>
 
                 {canCreate ? (
                     <Button asChild className="w-full sm:w-auto">
-                        <Link href={create()}>
+                        <Link href={routes.create}>
                             <Plus className="size-4" />
                             {t('Add qualification')}
                         </Link>
@@ -61,9 +85,16 @@ export function QualificationIndexPage({
             </header>
 
             {qualifications.length === 0 ? (
-                <EmptyQualificationsState canCreate={canCreate} />
+                <EmptyQualificationsState
+                    canCreate={canCreate}
+                    context={context}
+                    createRoute={routes.create}
+                />
             ) : (
-                <QualificationsList qualifications={qualifications} />
+                <QualificationsList
+                    qualifications={qualifications}
+                    showRoute={routes.show}
+                />
             )}
         </div>
     );
@@ -71,8 +102,10 @@ export function QualificationIndexPage({
 
 function QualificationsList({
     qualifications,
+    showRoute,
 }: {
     qualifications: EmployeeQualification[];
+    showRoute: (qualification: EmployeeQualification) => string;
 }) {
     const { t } = useTranslation();
 
@@ -90,6 +123,7 @@ function QualificationsList({
                         <QualificationListItem
                             key={qualification.id}
                             qualification={qualification}
+                            showRoute={showRoute}
                         />
                     ))}
                 </ul>
@@ -100,8 +134,10 @@ function QualificationsList({
 
 function QualificationListItem({
     qualification,
+    showRoute,
 }: {
     qualification: EmployeeQualification;
+    showRoute: (qualification: EmployeeQualification) => string;
 }) {
     const { t, i18n } = useTranslation();
     const title =
@@ -124,7 +160,7 @@ function QualificationListItem({
     return (
         <li className="last:border-b-0">
             <Link
-                href={show(qualification)}
+                href={showRoute(qualification)}
                 className="hover:bg-accent focus-visible:ring-ring flex flex-col gap-4 p-4 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset sm:flex-row sm:items-center sm:justify-between"
             >
                 <div className="flex min-w-0 items-start gap-3">
@@ -198,7 +234,15 @@ function Detail({
     );
 }
 
-function EmptyQualificationsState({ canCreate }: { canCreate: boolean }) {
+function EmptyQualificationsState({
+    canCreate,
+    context,
+    createRoute,
+}: {
+    canCreate: boolean;
+    context: 'employee' | 'hr';
+    createRoute: string;
+}) {
     const { t } = useTranslation();
 
     return (
@@ -215,9 +259,13 @@ function EmptyQualificationsState({ canCreate }: { canCreate: boolean }) {
                     </p>
                     <p className="text-muted-foreground max-w-sm text-sm">
                         {canCreate
-                            ? t(
-                                  'Add your education or professional credentials to keep your employee profile complete.',
-                              )
+                            ? context === 'hr'
+                                ? t(
+                                      'Add education or professional credentials to keep this employee profile complete.',
+                                  )
+                                : t(
+                                      'Add your education or professional credentials to keep your employee profile complete.',
+                                  )
                             : t(
                                   'Qualifications are unavailable because no employee profile is linked to this account.',
                               )}
@@ -225,7 +273,7 @@ function EmptyQualificationsState({ canCreate }: { canCreate: boolean }) {
                 </div>
                 {canCreate ? (
                     <Button asChild>
-                        <Link href={create()}>
+                        <Link href={createRoute}>
                             <Plus className="size-4" />
                             {t('Add qualification')}
                         </Link>

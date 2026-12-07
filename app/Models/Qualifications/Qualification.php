@@ -52,6 +52,12 @@ final class Qualification extends Model implements HasMedia
     use InteractsWithMedia;
     use UserStamp;
 
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('default')
+            ->useDisk('local');
+    }
+
     /** @return array<string, string> */
     protected function casts(): array
     {

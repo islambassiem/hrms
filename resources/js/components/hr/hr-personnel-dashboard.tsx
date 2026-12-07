@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { AppPage } from '@/components/app-page';
 import { HRActionCenterCard } from '@/components/hr/hr-action-center-card';
 import { HRCompanyScopeFilter } from '@/components/hr/hr-company-scope-filter';
 import {
@@ -23,10 +24,7 @@ export function HRPersonnelDashboard({
     const { i18n, t } = useTranslation();
 
     return (
-        <main
-            dir={i18n.dir()}
-            className="mx-auto flex w-full max-w-360 flex-col gap-6 p-4 sm:p-6"
-        >
+        <AppPage dir={i18n.dir()}>
             <div className="grid items-end gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
                 <header className="space-y-1">
                     <h1 className="text-foreground text-xl font-semibold tracking-tight">
@@ -64,6 +62,6 @@ export function HRPersonnelDashboard({
                 companyComparison={data?.companyComparison ?? null}
                 requestsBreakdown={data?.requestsBreakdown ?? null}
             />
-        </main>
+        </AppPage>
     );
 }

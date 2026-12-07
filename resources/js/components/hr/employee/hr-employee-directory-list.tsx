@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Copy, Mail, UserRound, UsersRound } from 'lucide-react';
+import { Copy, Mail, Pencil, UserRound, UsersRound } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { edit as editEmployeeRoute } from '@/routes/hr/employees';
 import {
     Card,
     CardContent,
@@ -53,23 +54,28 @@ export function HREmployeeDirectoryList({
                                 </caption>
                                 <thead className="bg-muted/40 text-muted-foreground border-b">
                                     <tr>
-                                        <TableHeading className="w-[22%]">
+                                        <TableHeading className="w-[20%]">
                                             {t('Employee')}
                                         </TableHeading>
-                                        <TableHeading className="w-[11%]">
+                                        <TableHeading className="w-[10%]">
                                             {t('Employee code')}
                                         </TableHeading>
-                                        <TableHeading className="w-[14%]">
+                                        <TableHeading className="w-[13%]">
                                             {t('Iqama number')}
                                         </TableHeading>
-                                        <TableHeading className="w-[11%]">
+                                        <TableHeading className="w-[10%]">
                                             {t('Gender')}
                                         </TableHeading>
-                                        <TableHeading className="w-[17%]">
+                                        <TableHeading className="w-[16%]">
                                             {t('Department')}
                                         </TableHeading>
-                                        <TableHeading className="w-[25%]">
+                                        <TableHeading className="w-[23%]">
                                             {t('Official email')}
+                                        </TableHeading>
+                                        <TableHeading className="w-[8%]">
+                                            <span className="sr-only">
+                                                {t('Edit employee')}
+                                            </span>
                                         </TableHeading>
                                     </tr>
                                 </thead>
@@ -131,6 +137,9 @@ function EmployeeTableRow({
             <td className="px-4 py-4">
                 <EmployeeEmail employee={employee} />
             </td>
+            <td className="px-4 py-4 text-end">
+                <EditEmployeeButton employee={employee} compact />
+            </td>
         </tr>
     );
 }
@@ -163,7 +172,42 @@ function EmployeeCard({ employee }: { employee: HREmployeeDirectoryEmployee }) {
                     <EmployeeEmail employee={employee} />
                 </Detail>
             </dl>
+            <div className="mt-4 border-t pt-4">
+                <EditEmployeeButton employee={employee} />
+            </div>
         </li>
+    );
+}
+
+function EditEmployeeButton({
+    employee,
+    compact = false,
+}: {
+    employee: HREmployeeDirectoryEmployee;
+    compact?: boolean;
+}) {
+    const { t } = useTranslation();
+
+    return (
+        <Button
+            asChild
+            variant="outline"
+            size={compact ? 'icon' : 'sm'}
+            className="shrink-0"
+        >
+            <Link
+                href={editEmployeeRoute(employee.id).url}
+                aria-label={compact ? t('Edit employee') : undefined}
+                title={compact ? t('Edit employee') : undefined}
+            >
+                <Pencil className="size-3.5" aria-hidden="true" />
+                {compact ? (
+                    <span className="sr-only">{t('Edit employee')}</span>
+                ) : (
+                    t('Edit employee')
+                )}
+            </Link>
+        </Button>
     );
 }
 

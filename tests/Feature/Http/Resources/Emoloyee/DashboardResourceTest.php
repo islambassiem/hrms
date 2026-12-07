@@ -84,12 +84,14 @@ it('transforms an employee into the dashboard resource', function (): void {
                 'type' => $type[0]->name,
                 'number' => 'ABC123',
                 'expiryDate' => '2030-01-15',
+                'attachments' => [],
             ],
             [
                 'id' => $identifications[1]->id,
                 'type' => $type[1]->name,
                 'number' => 'XYZ789',
                 'expiryDate' => '2031-06-20',
+                'attachments' => [],
             ],
         ],
 

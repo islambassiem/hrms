@@ -82,7 +82,7 @@ export function SpaceSwitcher() {
     return (
         <SidebarMenu className="w-auto">
             <SidebarMenuItem>
-                <DropdownMenu>
+                <DropdownMenu modal={false}>
                     <DropdownMenuTrigger asChild>
                         <SidebarMenuButton
                             size="lg"

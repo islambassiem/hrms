@@ -26,6 +26,7 @@ class DashboardController
                 'annualLeaveBalance',
                 'latestContract',
                 'identifications.type',
+                'identifications.media',
             ])
             ->first();
 
