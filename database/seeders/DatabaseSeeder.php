@@ -51,6 +51,7 @@ class DatabaseSeeder extends Seeder
             // Data tables
             EmployeeSeeder::class,
             EmployeeOrganizationSeeder::class,
+            EmployeeOrganizationalUnitSeeder::class,
             EmployeeContractSeeder::class,
             RolesAndPermissionsSeeder::class,
             EmployeeIdentitySeeder::class,
