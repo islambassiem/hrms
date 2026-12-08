@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Factories\Lookup;
 
 use App\Models\Lookup\ShortLeaveType;
+use App\Models\Lookup\Workflow;
 use App\Services\LookupFactory;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -20,6 +21,10 @@ class ShortLeaveTypeFactory extends Factory
      */
     public function definition(): array
     {
-        return LookupFactory::run();
+        return [
+            ...LookupFactory::run(),
+            'workflow_id' => Workflow::query()->inRandomOrder()->first()
+                ?? Workflow::factory(),
+        ];
     }
 }

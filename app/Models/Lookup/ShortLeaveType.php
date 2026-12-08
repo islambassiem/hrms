@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable([
     'name_en',
     'name_ar',
+    'workflow_id',
     'code',
     'sort_order',
     'description',

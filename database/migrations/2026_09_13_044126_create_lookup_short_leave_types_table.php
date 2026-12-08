@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name_en');
             $table->string('name_ar');
+            $table->foreignId('workflow_id')->constrained('lookup_workflows');
             $table->string('code')->unique()->nullable();
             $table->integer('sort_order')->default(0)->index();
             $table->string('description')->nullable();

@@ -25,7 +25,7 @@ return new class extends Migration
                 'employee_id',
                 'organizational_unit_id',
                 'end_date',
-            ]);
+            ], 'idx_emp_unit_end_date');
         });
     }
 
