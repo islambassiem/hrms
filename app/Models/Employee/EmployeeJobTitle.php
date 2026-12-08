@@ -6,7 +6,6 @@ namespace App\Models\Employee;
 
 use App\Concerns\UserStamp;
 use App\Models\Lookup\JobTitle;
-use Carbon\CarbonImmutable;
 use Database\Factories\Employee\EmployeeJobTitleFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

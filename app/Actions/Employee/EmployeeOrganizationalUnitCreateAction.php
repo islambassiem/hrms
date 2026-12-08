@@ -8,6 +8,7 @@ use App\Concerns\Employee\EmployeeOrganizationalUnitValidationRules;
 use App\Data\Employee\EmployeeOrganizationalUnitData;
 use App\Models\Employee\Employee;
 use App\Models\Employee\EmployeeOrganizationalUnit;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -42,7 +43,7 @@ final class EmployeeOrganizationalUnitCreateAction
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($data->end_date === null) {
+            if (! $data->end_date instanceof CarbonImmutable) {
                 $duplicateCurrentAssignment = EmployeeOrganizationalUnit::query()
                     ->where('employee_id', $data->employee_id)
                     ->where('organizational_unit_id', $data->organizational_unit_id)

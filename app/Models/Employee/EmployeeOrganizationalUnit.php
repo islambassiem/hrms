@@ -6,7 +6,6 @@ namespace App\Models\Employee;
 
 use App\Concerns\UserStamp;
 use App\Models\Lookup\OrganizationalUnit;
-use Carbon\CarbonImmutable;
 use Database\Factories\Employee\EmployeeOrganizationalUnitFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;

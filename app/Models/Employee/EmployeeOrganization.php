@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Models\Employee;
 
 use App\Concerns\UserStamp;
-use Carbon\CarbonImmutable;
 use Database\Factories\Employee\EmployeeOrganizationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;

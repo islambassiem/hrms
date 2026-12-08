@@ -9,9 +9,12 @@ use App\Actions\Qualification\QualificationCreateAction;
 use App\Concerns\Employee\EmployeeOnboardingValidationRules;
 use App\Data\Employee\AddressData;
 use App\Data\Employee\EmployeeData;
+use App\Data\Employee\EmployeeOnboardingAddressData;
 use App\Data\Employee\EmployeeOnboardingData;
+use App\Data\Employee\EmployeeOnboardingIdentityData;
 use App\Data\Employee\EmployeeOnboardingProfileData;
 use App\Data\Employee\EmployeeOnboardingQualificationData;
+use App\Data\Employee\EmployeeOnboardingRankData;
 use App\Data\Employee\EmployeeRankData;
 use App\Data\Employee\IdentityData;
 use App\Data\Employee\JobTitleData;
@@ -55,7 +58,7 @@ final class EmployeeOnboardingCreateAction
                 expiry_date: $data->identity->expiry_date,
             ));
 
-            if ($data->passport !== null) {
+            if ($data->passport instanceof EmployeeOnboardingIdentityData) {
                 resolve(IdentityCreateAction::class)->handle(new IdentityData(
                     employee_id: $employee->id,
                     identity_type_id: $data->passport->type->value,
@@ -85,7 +88,7 @@ final class EmployeeOnboardingCreateAction
                 start_date: $data->employee->joining_date,
             ));
 
-            if ($data->address !== null) {
+            if ($data->address instanceof EmployeeOnboardingAddressData) {
                 resolve(AddressCreateAction::class)->handle(new AddressData(
                     employee_id: $employee->id,
                     short_address: $data->address->short_address,
@@ -98,7 +101,7 @@ final class EmployeeOnboardingCreateAction
                 ));
             }
 
-            if ($data->rank !== null) {
+            if ($data->rank instanceof EmployeeOnboardingRankData) {
                 resolve(EmployeeRankCreateAction::class)->handle(new EmployeeRankData(
                     employee_id: $employee->id,
                     type: $data->rank->type,
@@ -148,19 +151,19 @@ final class EmployeeOnboardingCreateAction
                 'issue_date' => $data->identity->issue_date?->toDateString(),
                 'expiry_date' => $data->identity->expiry_date->toDateString(),
             ],
-            'passport' => $data->passport === null ? null : [
+            'passport' => $data->passport instanceof EmployeeOnboardingIdentityData ? [
                 'type' => $data->passport->type->value,
                 'identity_number' => $data->passport->identity_number,
                 'place_of_issue' => $data->passport->place_of_issue,
                 'issue_date' => $data->passport->issue_date?->toDateString(),
                 'expiry_date' => $data->passport->expiry_date->toDateString(),
-            ],
+            ] : null,
             'address' => $data->address?->toArray(),
-            'rank' => $data->rank === null ? null : [
+            'rank' => $data->rank instanceof EmployeeOnboardingRankData ? [
                 'type' => $data->rank->type->value,
                 'academic_rank_id' => $data->rank->academic_rank_id,
                 'administrative_rank_id' => $data->rank->administrative_rank_id,
-            ],
+            ] : null,
             'qualifications' => array_map(
                 fn (EmployeeOnboardingQualificationData $qualification): array => $qualification->toArray(),
                 $data->qualifications,

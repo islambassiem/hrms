@@ -16,7 +16,6 @@ use App\Models\Lookup\OrganizationalUnit;
 use App\Models\Payroll\Salary\EmployeeSalaryRevision;
 use App\Models\Qualifications\Qualification;
 use App\Models\User;
-use Carbon\CarbonImmutable;
 use Database\Factories\Employee\EmployeeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
