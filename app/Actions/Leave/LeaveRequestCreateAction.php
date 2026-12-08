@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Actions\Leave;
 
 use App\Actions\AttachMediaAction;
+use App\Actions\Workflow\WorkflowActionPopulationAction;
 use App\Concerns\Leave\LeaveRequestValidationRules;
 use App\Data\Leave\LeaveRequestData;
+use App\Models\Employee\Employee;
 use App\Models\Leave\LeaveRequest;
+use App\Models\Lookup\LeaveType;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +37,16 @@ final class LeaveRequestCreateAction
         $currentUserId = Auth::id();
 
         $created = DB::transaction(function () use ($data, $currentUserId): LeaveRequest {
+            /** @var Employee $requester */
+            $requester = Employee::query()
+                ->lockForUpdate()
+                ->findOrFail($data->employee_id);
+
+            /** @var LeaveType $leaveType */
+            $leaveType = LeaveType::query()
+                ->with('workflow')
+                ->findOrFail($data->leave_type_id);
+
             /** @var array<string, mixed> $payload */
             $payload = [
                 ...$data->toArray(),
@@ -44,6 +57,21 @@ final class LeaveRequestCreateAction
 
             /** @var LeaveRequest $leaveRequest */
             $leaveRequest = LeaveRequest::query()->create($payload);
+
+            $workflow = $leaveType->workflow;
+
+            if ($workflow === null) {
+                throw ValidationException::withMessages([
+                    'leave_type_id' => __('The selected Leave Type has no configured workflow.'),
+                ]);
+            }
+
+            resolve(WorkflowActionPopulationAction::class)->handle(
+                $leaveRequest,
+                $requester,
+                $workflow,
+                $currentUserId,
+            );
 
             return $leaveRequest;
         });

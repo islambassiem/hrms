@@ -44,12 +44,12 @@ trait WorkflowActionValidationRules
             'actionable_type' => ['required', 'string', 'max:255'],
             'actionable_id' => ['required', 'integer', 'min:1'],
             'actor_id' => [
-                'required',
+                'nullable',
                 'integer',
                 Rule::exists('employees', 'id'),
             ],
             'role_id' => [
-                'required',
+                'nullable',
                 'integer',
                 Rule::exists('spatie_roles', 'id'),
             ],

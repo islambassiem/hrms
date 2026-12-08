@@ -35,9 +35,8 @@ final class LeaveType extends Model
     /**
      * @return BelongsTo<Workflow, $this>
      */
-    public function workflow(): BelongsTo 
+    public function workflow(): BelongsTo
     {
         return $this->belongsTo(Workflow::class);
     }
-    
 }

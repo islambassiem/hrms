@@ -6,7 +6,6 @@ namespace App\Models\Lookup;
 
 use App\Concerns\HasLocalizedName;
 use App\Concerns\UserStamp;
-use App\Models\Lookup\Workflow;
 use Database\Factories\Lookup\ShortLeaveTypeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -36,8 +35,8 @@ final class ShortLeaveType extends Model
     /**
      * @return BelongsTo<Workflow, $this>
      */
-    public function workflow(): BelongsTo 
+    public function workflow(): BelongsTo
     {
         return $this->belongsTo(Workflow::class);
-    }/*  */
+    }/* */
 }

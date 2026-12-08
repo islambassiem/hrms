@@ -2,12 +2,16 @@
 
 declare(strict_types=1);
 
+use App\Enums\RoleEnum;
 use App\Enums\WorkflowActionEnum;
 use App\Models\Employee\Employee;
 use App\Models\Lookup\ShortLeaveType;
+use App\Models\Lookup\Workflow;
 use App\Models\ShortLeave\ShortLeaveRequest;
 use App\Models\User;
+use App\Models\Workflow\WorkflowStep;
 use Inertia\Testing\AssertableInertia as Assert;
+use Spatie\Permission\Models\Role;
 
 beforeEach(function (): void {
     $this->withoutVite();
@@ -118,7 +122,7 @@ test('employees see an unavailable Short Leave form state when no types are conf
 });
 
 test('employees submit browser date and time values for their own pending Short Leave request', function (): void {
-    $shortLeaveType = ShortLeaveType::factory()->create();
+    $shortLeaveType = shortLeaveTypeForEmployeeSubmission();
     $otherEmployee = Employee::factory()->create();
 
     $this->actingAs($this->user)
@@ -220,3 +224,17 @@ test('employees cannot access another employee Short Leave request', function ()
         ->get(route('short-leaves.edit', $otherRequest))
         ->assertForbidden();
 });
+
+function shortLeaveTypeForEmployeeSubmission(): ShortLeaveType
+{
+    $workflow = Workflow::factory()->create();
+    $role = Role::findOrCreate(RoleEnum::HR_PERSONNEL->value, 'web');
+
+    WorkflowStep::factory()->create([
+        'workflow_id' => $workflow->id,
+        'role_id' => $role->id,
+        'step_order' => 1,
+    ]);
+
+    return ShortLeaveType::factory()->create(['workflow_id' => $workflow->id]);
+}

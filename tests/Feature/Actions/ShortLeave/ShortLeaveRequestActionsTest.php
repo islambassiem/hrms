@@ -9,15 +9,31 @@ use App\Enums\WorkflowActionEnum;
 use App\Exceptions\CannotUpdateRecord;
 use App\Models\Employee\Employee;
 use App\Models\Lookup\ShortLeaveType;
+use App\Models\Lookup\Workflow;
 use App\Models\ShortLeave\ShortLeaveRequest;
 use App\Models\User;
+use App\Models\Workflow\WorkflowStep;
 use Carbon\CarbonImmutable;
 use Illuminate\Validation\ValidationException;
+use Spatie\Permission\Models\Role;
+
+function shortLeaveTypeWithWorkflowStep(): ShortLeaveType
+{
+    $workflow = Workflow::factory()->create();
+    $role = Role::findOrCreate('short_leave_test_reviewer', 'web');
+    WorkflowStep::factory()->create([
+        'workflow_id' => $workflow->id,
+        'role_id' => $role->id,
+        'step_order' => 1,
+    ]);
+
+    return ShortLeaveType::factory()->create(['workflow_id' => $workflow->id]);
+}
 
 it('creates and updates a short leave request', function (): void {
     $employee = Employee::factory()->create();
     $otherEmployee = Employee::factory()->create();
-    $type = ShortLeaveType::factory()->create();
+    $type = shortLeaveTypeWithWorkflowStep();
     $request = (new ShortLeaveRequestCreateAction)->handle(
         new ShortLeaveRequestData($employee->id, $type->id, CarbonImmutable::parse('2026-10-01'), '09:00:00', '11:00:00')
     );
@@ -34,7 +50,7 @@ it('creates and updates a short leave request', function (): void {
 
 it('rejects an invalid short leave time range', function (): void {
     $employee = Employee::factory()->create();
-    $type = ShortLeaveType::factory()->create();
+    $type = shortLeaveTypeWithWorkflowStep();
     (new ShortLeaveRequestCreateAction)->handle(
         new ShortLeaveRequestData($employee->id, $type->id, CarbonImmutable::parse('2026-10-01'), '11:00:00', '09:00:00')
     );
@@ -42,7 +58,7 @@ it('rejects an invalid short leave time range', function (): void {
 
 it('does not update a short leave request after it is no longer pending', function (): void {
     $employee = Employee::factory()->create();
-    $type = ShortLeaveType::factory()->create();
+    $type = shortLeaveTypeWithWorkflowStep();
     $request = ShortLeaveRequest::factory()->create([
         'employee_id' => $employee->id,
         'short_leave_type_id' => $type->id,
@@ -66,7 +82,7 @@ it('sets audit fields when authenticated user creates and updates a short leave 
     $this->actingAs($user);
 
     $employee = Employee::factory()->create();
-    $type = ShortLeaveType::factory()->create();
+    $type = shortLeaveTypeWithWorkflowStep();
 
     $request = (new ShortLeaveRequestCreateAction)->handle(
         new ShortLeaveRequestData($employee->id, $type->id, CarbonImmutable::parse('2026-10-01'), '08:00:00', '10:00:00')

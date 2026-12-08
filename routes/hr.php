@@ -12,6 +12,10 @@ use App\Http\Controllers\HR\EmployeeIdentityController;
 use App\Http\Controllers\HR\EmployeeOnboardingController;
 use App\Http\Controllers\HR\EmployeeQualificationAttachmentController;
 use App\Http\Controllers\HR\EmployeeQualificationController;
+use App\Http\Controllers\HR\LeaveAttachmentController;
+use App\Http\Controllers\HR\LeaveBulkDecisionController;
+use App\Http\Controllers\HR\LeaveController;
+use App\Http\Controllers\HR\LeaveDecisionController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('hr')
@@ -19,6 +23,12 @@ Route::prefix('hr')
     ->middleware(['auth', 'can:'.PermissionEnum::HR_PAGE->value])
     ->group(function (): void {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/leaves', [LeaveController::class, 'index'])->name('leaves.index');
+        Route::patch('/leaves/decisions/bulk', LeaveBulkDecisionController::class)->name('leaves.bulk-decision');
+        Route::patch('/leaves/{leave}/decision', LeaveDecisionController::class)->name('leaves.decision');
+        Route::get('/leaves/{leave}', [LeaveController::class, 'show'])->name('leaves.show');
+        Route::get('/leaves/{leave}/attachments/{media}/download', [LeaveAttachmentController::class, 'show'])
+            ->name('leaves.attachments.download');
         Route::get('/employees', [EmployeeController::class, 'index'])
             ->name('employees.index');
         Route::get('/employees/create', [EmployeeOnboardingController::class, 'create'])
