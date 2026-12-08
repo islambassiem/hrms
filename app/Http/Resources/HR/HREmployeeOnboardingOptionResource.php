@@ -21,9 +21,7 @@ final class HREmployeeOnboardingOptionResource extends JsonResource
         $attributes = $this->getAttributes();
         $name = $attributes[$attribute] ?? null;
 
-        if (! is_string($name)) {
-            throw new UnexpectedValueException('The onboarding option must have a localized name.');
-        }
+        throw_unless(is_string($name), UnexpectedValueException::class, 'The onboarding option must have a localized name.');
 
         $id = $this->getKey();
 
@@ -31,9 +29,7 @@ final class HREmployeeOnboardingOptionResource extends JsonResource
             $id = (int) $id;
         }
 
-        if (! is_int($id)) {
-            throw new UnexpectedValueException('The onboarding option must have an integer identifier.');
-        }
+        throw_unless(is_int($id), UnexpectedValueException::class, 'The onboarding option must have an integer identifier.');
 
         return [
             'id' => $id,

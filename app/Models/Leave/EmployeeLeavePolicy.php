@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Models\Leave;
 
 use App\Concerns\UserStamp;
-use Carbon\CarbonImmutable;
 use Database\Factories\Leave\EmployeeLeavePolicyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;

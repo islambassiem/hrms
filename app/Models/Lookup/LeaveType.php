@@ -11,10 +11,12 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
     'name_en',
     'name_ar',
+    'workflow_id',
     'code',
     'sort_order',
     'description',
@@ -29,4 +31,13 @@ final class LeaveType extends Model
 
     use HasLocalizedName;
     use UserStamp;
+
+    /**
+     * @return BelongsTo<Workflow, $this>
+     */
+    public function workflow(): BelongsTo 
+    {
+        return $this->belongsTo(Workflow::class);
+    }
+    
 }

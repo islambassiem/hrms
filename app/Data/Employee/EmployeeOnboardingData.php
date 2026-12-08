@@ -87,9 +87,7 @@ final class EmployeeOnboardingData extends Data
 
         $items = $payload[$key];
 
-        if (! is_array($items)) {
-            throw new InvalidArgumentException("The {$key} payload must be a list.");
-        }
+        throw_unless(is_array($items), InvalidArgumentException::class, "The {$key} payload must be a list.");
 
         $list = [];
 
@@ -105,16 +103,12 @@ final class EmployeeOnboardingData extends Data
      */
     private static function associativePayload(mixed $value, string $context): array
     {
-        if (! is_array($value)) {
-            throw new InvalidArgumentException("The {$context} payload must be an array.");
-        }
+        throw_unless(is_array($value), InvalidArgumentException::class, "The {$context} payload must be an array.");
 
         $payload = [];
 
         foreach ($value as $key => $item) {
-            if (! is_string($key)) {
-                throw new InvalidArgumentException("The {$context} payload keys must be strings.");
-            }
+            throw_unless(is_string($key), InvalidArgumentException::class, "The {$context} payload keys must be strings.");
 
             $payload[$key] = $item;
         }

@@ -101,6 +101,7 @@ it('enforces the confirmed required-name and Iqama rules before creating records
     $data->employee->last_name_en = 'B';
     $data->identity->identity_number = '123456789';
     $data->identity->expiry_date = CarbonImmutable::today();
+
     $userCount = User::query()->count();
     $employeeCount = Employee::query()->count();
 
@@ -131,8 +132,8 @@ it('creates optional passport address and initial rank records', function (): vo
         passport: new EmployeeOnboardingIdentityData(
             type: IdentityTypeEnum::PASSPORT,
             identity_number: fake()->unique()->numerify('##########'),
-            issue_date: CarbonImmutable::parse('2021-01-01'),
             expiry_date: CarbonImmutable::parse('2031-01-01'),
+            issue_date: CarbonImmutable::parse('2021-01-01'),
         ),
         rank: new EmployeeOnboardingRankData(
             type: EmployeeRankTypeEnum::ACADEMIC,
@@ -280,8 +281,8 @@ function employeeOnboardingData(
         identity: new EmployeeOnboardingIdentityData(
             type: $identityType,
             identity_number: fake()->unique()->numerify('##########'),
-            issue_date: CarbonImmutable::parse('2020-01-01'),
             expiry_date: CarbonImmutable::parse('2030-01-01'),
+            issue_date: CarbonImmutable::parse('2020-01-01'),
         ),
         job_title_id: JobTitle::factory()->create()->id,
         organization_id: Organization::factory()->create()->id,
