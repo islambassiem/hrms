@@ -13,6 +13,16 @@ final class StreamAuthorizedMediaAction
 {
     public function handle(Media $media): StreamedResponse
     {
+        return $this->stream($media, 'inline');
+    }
+
+    public function download(Media $media): StreamedResponse
+    {
+        return $this->stream($media, 'attachment');
+    }
+
+    private function stream(Media $media, string $disposition): StreamedResponse
+    {
         /** @var FilesystemAdapter $disk */
         $disk = Storage::disk($media->disk);
         $path = $media->getPathRelativeToRoot();
@@ -23,7 +33,7 @@ final class StreamAuthorizedMediaAction
             $path,
             $media->file_name,
             ['Content-Type' => $media->mime_type ?? 'application/octet-stream'],
-            'inline',
+            $disposition,
         );
     }
 }

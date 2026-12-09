@@ -3,17 +3,21 @@
 declare(strict_types=1);
 
 use App\Enums\LeaveTypeEnum;
+use App\Enums\RoleEnum;
 use App\Enums\WorkflowActionEnum;
 use App\Models\Employee\Employee;
 use App\Models\Leave\LeaveBalance;
 use App\Models\Leave\LeaveRequest;
 use App\Models\Lookup\LeaveType;
+use App\Models\Lookup\Workflow;
 use App\Models\ShortLeave\ShortLeaveRequest;
 use App\Models\User;
+use App\Models\Workflow\WorkflowStep;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
+use Spatie\Permission\Models\Role;
 
 test('guests are redirected from the Employee Leave page', function (): void {
     $this->get(route('leave.index'))
@@ -174,7 +178,7 @@ test('employees submit an attachment through their authenticated Leave request',
     Storage::fake('public');
 
     $employee = Employee::factory()->create();
-    $leaveType = LeaveType::factory()->create();
+    $leaveType = leaveTypeForEmployeeLeaveSubmission();
     $otherEmployee = Employee::factory()->create();
     $user = User::query()->findOrFail($employee->user_id);
 
@@ -240,3 +244,17 @@ test('employees receive attachment validation errors before a Leave request is p
     expect(LeaveRequest::query()->where('employee_id', $employee->id)->exists())
         ->toBeFalse();
 });
+
+function leaveTypeForEmployeeLeaveSubmission(): LeaveType
+{
+    $workflow = Workflow::factory()->create();
+    $role = Role::findOrCreate(RoleEnum::HR_PERSONNEL->value, 'web');
+
+    WorkflowStep::factory()->create([
+        'workflow_id' => $workflow->id,
+        'role_id' => $role->id,
+        'step_order' => 1,
+    ]);
+
+    return LeaveType::factory()->create(['workflow_id' => $workflow->id]);
+}

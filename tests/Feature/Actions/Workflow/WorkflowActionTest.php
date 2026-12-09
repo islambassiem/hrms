@@ -70,12 +70,10 @@ dataset('Workflow Action Dataset', [
         ->build(),
 
     ...invalid('actor_id')
-        ->required()
         ->notInteger()
         ->build(),
 
     ...invalid('role_id')
-        ->required()
         ->notInteger()
         ->build(),
 

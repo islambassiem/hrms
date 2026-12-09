@@ -9,14 +9,30 @@ use App\Enums\WorkflowActionEnum;
 use App\Models\Employee\Employee;
 use App\Models\Leave\LeaveRequest;
 use App\Models\Lookup\LeaveType;
+use App\Models\Lookup\Workflow;
+use App\Models\Workflow\WorkflowStep;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Spatie\Permission\Models\Role;
+
+function leaveTypeWithWorkflowStep(): LeaveType
+{
+    $workflow = Workflow::factory()->create();
+    $role = Role::findOrCreate('leave_test_reviewer', 'web');
+    WorkflowStep::factory()->create([
+        'workflow_id' => $workflow->id,
+        'role_id' => $role->id,
+        'step_order' => 1,
+    ]);
+
+    return LeaveType::factory()->create(['workflow_id' => $workflow->id]);
+}
 
 it('creates and updates a leave request', function (): void {
     $employee = Employee::factory()->create();
-    $leaveType = LeaveType::factory()->create();
+    $leaveType = leaveTypeWithWorkflowStep();
     $request = (new LeaveRequestCreateAction)->handle(new LeaveRequestData($leaveType->id, $employee->id, CarbonImmutable::parse('2026-10-01'), CarbonImmutable::parse('2026-10-03')));
     $updated = (new LeaveRequestUpdateAction)->handle($request, new LeaveRequestData($leaveType->id, $employee->id, CarbonImmutable::parse('2026-10-02'), CarbonImmutable::parse('2026-10-05'), 'approved', 'Approved request'));
 
@@ -28,7 +44,7 @@ it('creates and updates a leave request', function (): void {
 it('creates a leave request without attachment', function (): void {
     Storage::fake(config('media-library.disk_name'));
     $employee = Employee::factory()->create();
-    $leaveType = LeaveType::factory()->create();
+    $leaveType = leaveTypeWithWorkflowStep();
     $request = (new LeaveRequestCreateAction)->handle(new LeaveRequestData($leaveType->id, $employee->id, CarbonImmutable::parse('2026-10-01'), CarbonImmutable::parse('2026-10-03')));
 
     $leaveRequest = resolve(LeaveRequestCreateAction::class)
@@ -44,7 +60,7 @@ it('creates a leave request without attachment', function (): void {
 it('creates a leave request with an attachment', function (): void {
     Storage::fake(config('media-library.disk_name'));
     $employee = Employee::factory()->create();
-    $leaveType = LeaveType::factory()->create();
+    $leaveType = leaveTypeWithWorkflowStep();
     $request = (new LeaveRequestCreateAction)->handle(new LeaveRequestData($leaveType->id, $employee->id, CarbonImmutable::parse('2026-10-01'), CarbonImmutable::parse('2026-10-03')));
 
     $attachment = UploadedFile::fake()->create(
@@ -67,7 +83,7 @@ it('creates a leave request with an attachment', function (): void {
 it('creates a leave request with multiple attachments', function (): void {
     Storage::fake(config('media-library.disk_name'));
     $employee = Employee::factory()->create();
-    $leaveType = LeaveType::factory()->create();
+    $leaveType = leaveTypeWithWorkflowStep();
     $request = (new LeaveRequestCreateAction)->handle(new LeaveRequestData($leaveType->id, $employee->id, CarbonImmutable::parse('2026-10-01'), CarbonImmutable::parse('2026-10-03')));
 
     $attachments = [
@@ -83,7 +99,7 @@ it('creates a leave request with multiple attachments', function (): void {
 
 it('creates a valid leave request', function (): void {
     $employee = Employee::factory()->create();
-    $leaveType = LeaveType::factory()->create();
+    $leaveType = leaveTypeWithWorkflowStep();
 
     $request = resolve(LeaveRequestCreateAction::class)
         ->handle(LeaveRequestData::from(LeaveRequest::factory()->make([
@@ -105,6 +121,6 @@ it('creates a valid leave request', function (): void {
 
 it('rejects a leave request with an invalid date range', function (): void {
     $employee = Employee::factory()->create();
-    $leaveType = LeaveType::factory()->create();
+    $leaveType = leaveTypeWithWorkflowStep();
     (new LeaveRequestCreateAction)->handle(new LeaveRequestData($leaveType->id, $employee->id, CarbonImmutable::parse('2026-10-04'), CarbonImmutable::parse('2026-10-03')));
 })->throws(ValidationException::class);
