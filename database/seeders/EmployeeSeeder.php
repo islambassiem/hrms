@@ -21,6 +21,7 @@ class EmployeeSeeder extends Seeder
      */
     public function run(): void
     {
+        $user = User::factory()->create();
         $users = User::factory(300)->create();
         $maritalStatisIds = MaritalStatus::query()->pluck('id');
         $religionIds = Religion::query()->pluck('id');
@@ -28,6 +29,27 @@ class EmployeeSeeder extends Seeder
         $genderIds = Gender::query()->pluck('id');
         $countryIds = Category::query()->pluck('id');
         $departmentIds = OrganizationalUnit::query()->pluck('id');
+
+        $employee = Employee::factory()->create([
+            'user_id' => $user->id,
+            'employee_code' => 500322,
+            'marital_status_id' => fn () => $maritalStatisIds->random(),
+            'religion_id' => fn () => $religionIds->random(),
+            'special_need_id' => fn () => $specialNeedIds->random(),
+            'gender_id' => fn () => $genderIds->random(),
+            'category_id' => fn () => $countryIds->random(),
+            'department_id' => fn () => $departmentIds->random(),
+            'nationality_id' => fn () => $countryIds->random(),
+            'place_of_birth_id' => fn () => $countryIds->random(),
+        ]);
+
+        $user->update([
+            'name' => $employee->refresh()->full_name_en,
+        ]);
+
+        $employee->update([
+            'head_id' => Employee::query()->inRandomOrder()->first('id')?->id,
+        ]);
 
         foreach ($users as $user) {
             $employee = Employee::factory()->create([

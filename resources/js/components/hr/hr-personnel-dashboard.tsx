@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next';
 
 import { AppPage } from '@/components/app-page';
-import { HRActionCenterCard } from '@/components/hr/hr-action-center-card';
+// import { HRActionCenterCard } from '@/components/hr/hr-action-center-card';
 import { HRCompanyScopeFilter } from '@/components/hr/hr-company-scope-filter';
 import {
     HRDashboardInsights,
-    HRRecentQualificationsCard,
-    HRUpcomingLeaveCard,
+    // HRRecentQualificationsCard,
+    // HRUpcomingLeaveCard,
 } from '@/components/hr/hr-dashboard-insights';
 import { HRDashboardMetricCards } from '@/components/hr/hr-dashboard-metric-cards';
 import type {
@@ -44,7 +44,7 @@ export function HRPersonnelDashboard({
 
             <HRDashboardMetricCards metrics={data?.metrics ?? null} />
 
-            <section className="grid gap-4 xl:grid-cols-[minmax(0,7fr)_minmax(18rem,3fr)]">
+            {/* <section className="grid gap-4 xl:grid-cols-[minmax(0,7fr)_minmax(18rem,3fr)]">
                 <HRActionCenterCard actionCenter={data?.actionCenter ?? null} />
                 <div className="grid content-start gap-4">
                     <HRUpcomingLeaveCard
@@ -56,7 +56,7 @@ export function HRPersonnelDashboard({
                         locale={i18n.language}
                     />
                 </div>
-            </section>
+            </section> */}
 
             <HRDashboardInsights
                 companyComparison={data?.companyComparison ?? null}

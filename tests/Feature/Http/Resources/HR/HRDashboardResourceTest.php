@@ -108,18 +108,18 @@ test('the HR dashboard resource serializes selected Entity scope with live insig
                 'female' => 6,
             ],
         ],
-        'actionCenter' => [
-            'status' => 'available',
-            'requests' => [[
-                'id' => 20,
-                'requestType' => 'leave',
-                'employeeName' => 'Sara Employee',
-                'companyName' => 'Medical Services',
-                'submittedAt' => '2026-11-18T10:00:00+00:00',
-                'statusLabel' => 'Pending',
-                'isOlderThan48Hours' => false,
-            ]],
-        ],
+        // 'actionCenter' => [
+        //     'status' => 'available',
+        //     'requests' => [[
+        //         'id' => 20,
+        //         'requestType' => 'leave',
+        //         'employeeName' => 'Sara Employee',
+        //         'companyName' => 'Medical Services',
+        //         'submittedAt' => '2026-11-18T10:00:00+00:00',
+        //         'statusLabel' => 'Pending',
+        //         'isOlderThan48Hours' => false,
+        //     ]],
+        // ],
         'upcomingLeaves' => [
             'status' => 'available',
             'items' => [[

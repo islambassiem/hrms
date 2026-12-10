@@ -24,18 +24,18 @@ final class HRDashboardResource extends JsonResource
      *         newRequests: int,
      *         totalActiveEmployees: array{total: int, male: int, female: int}
      *     },
-     *     actionCenter: array{
-     *         status: 'available',
-     *         requests: list<array{
-     *             id: int,
-     *             requestType: string,
-     *             employeeName: string,
-     *             companyName: string,
-     *             submittedAt: string,
-     *             statusLabel: string,
-     *             isOlderThan48Hours: bool
-     *         }>
-     *     },
+    //  *     actionCenter: array{
+    //  *         status: 'available',
+    //  *         requests: list<array{
+    //  *             id: int,
+    //  *             requestType: string,
+    //  *             employeeName: string,
+    //  *             companyName: string,
+    //  *             submittedAt: string,
+    //  *             statusLabel: string,
+    //  *             isOlderThan48Hours: bool
+    //  *         }>
+    //  *     },
      *     upcomingLeaves: array{status: 'available', items: list<array{id: int, employeeName: string, companyName: string, leaveType: string, startDate: string, endDate: string}>},
      *     recentQualifications: array{status: 'available', items: list<array{id: int, employeeName: string, companyName: string, qualification: string, updatedAt: string}>},
      *     requestsBreakdown: array{status: 'available', items: list<array{requestType: string, pendingCount: int, completedCount: int}>},
@@ -78,7 +78,7 @@ final class HRDashboardResource extends JsonResource
                     'female' => $dashboard->metrics->femaleActiveEmployees,
                 ],
             ],
-            'actionCenter' => HRDashboardActionCenterResource::data($dashboard->actionCenter),
+            // 'actionCenter' => HRDashboardActionCenterResource::data($dashboard->actionCenter),
             ...$insights,
         ];
     }
