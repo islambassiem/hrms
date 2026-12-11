@@ -43,7 +43,6 @@ class LeaveTransactionFactory extends Factory
             'end_date' => $endDate,
             'balance_after' => fake()->numberBetween(0, 60),
             'pay_rate' => fake()->randomElement([0, 50, 100]),
-            'expires_at' => fake()->date(),
             'payroll_processed_at' => fake()->date(),
             'reference_type' => fake()->optional()->word(),
             'reference_id' => fake()->numberBetween(),

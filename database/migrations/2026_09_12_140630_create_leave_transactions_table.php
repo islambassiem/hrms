@@ -64,8 +64,6 @@ return new class extends Migration
              */
             $table->decimal('pay_rate', 10, 2)->nullable();
 
-            $table->date('expires_at')->nullable();
-
             $table->timestamp('payroll_processed_at')->nullable();
 
             /*

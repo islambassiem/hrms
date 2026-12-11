@@ -21,7 +21,6 @@ use Illuminate\Database\Eloquent\Model;
     'end_date',
     'balance_after',
     'pay_rate',
-    'expires_at',
     'payroll_processed_at',
     'reference_type',
     'reference_id',
