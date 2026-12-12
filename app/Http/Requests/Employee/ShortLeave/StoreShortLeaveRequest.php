@@ -10,6 +10,7 @@ use App\Models\Employee\Employee;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\File;
 
 final class StoreShortLeaveRequest extends FormRequest
 {
@@ -72,6 +73,13 @@ final class StoreShortLeaveRequest extends FormRequest
      */
     public function rules(): array
     {
-        return $this->createRules();
+        return [
+            ...$this->createRules(),
+            'attachments' => [
+                'nullable',
+                File::types(['pdf', 'png', 'jpeg', 'jpg'])
+                    ->max(1024 * 3),
+            ],
+        ];
     }
 }

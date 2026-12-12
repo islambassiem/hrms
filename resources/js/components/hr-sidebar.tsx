@@ -1,5 +1,10 @@
 import { Link } from '@inertiajs/react';
-import { CalendarDays, LayoutGrid, UsersRound } from 'lucide-react';
+import {
+    CalendarClock,
+    CalendarDays,
+    LayoutGrid,
+    UsersRound,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -15,6 +20,7 @@ import {
 import { dashboard } from '@/routes/hr';
 import { index as employees } from '@/routes/hr/employees';
 import { index as leaves } from '@/routes/hr/leaves';
+import { index as shortLeaves } from '@/routes/hr/short-leaves';
 import type { NavItem } from '@/types';
 import { useTranslation } from 'react-i18next';
 
@@ -35,6 +41,11 @@ export function AppSidebar() {
             title: t('Leave Requests'),
             href: leaves(),
             icon: CalendarDays,
+        },
+        {
+            title: t('Short Leave Requests'),
+            href: shortLeaves(),
+            icon: CalendarClock,
         },
     ];
 
