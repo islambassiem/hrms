@@ -9,6 +9,7 @@ use App\Models\Lookup\LeaveType;
 use App\Models\Lookup\ShortLeaveType;
 use App\Models\ShortLeave\ShortLeaveRequest;
 use App\Models\User;
+use App\Models\Workflow\WorkflowAction;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Permission;
 
@@ -101,13 +102,28 @@ test('department heads receive active direct subordinate summaries', function ()
         ]);
 
     $shortLeaveType = ShortLeaveType::factory()->create();
-    ShortLeaveRequest::factory()
-        ->withPendingWorkflowAction()
-        ->create([
-            'employee_id' => $femaleSubordinate->id,
-            'short_leave_type_id' => $shortLeaveType->id,
-            'status' => WorkflowActionEnum::PENDING->value,
-        ]);
+    $actionableShortLeave = ShortLeaveRequest::factory()->create([
+        'employee_id' => $femaleSubordinate->id,
+        'short_leave_type_id' => $shortLeaveType->id,
+        'status' => WorkflowActionEnum::PENDING->value,
+    ]);
+    WorkflowAction::factory()->create([
+        'actionable_type' => $actionableShortLeave->getMorphClass(),
+        'actionable_id' => $actionableShortLeave->id,
+        'actor_id' => $departmentHead->id,
+        'action' => WorkflowActionEnum::PENDING->value,
+    ]);
+    $notAssignedShortLeave = ShortLeaveRequest::factory()->create([
+        'employee_id' => $femaleSubordinate->id,
+        'short_leave_type_id' => $shortLeaveType->id,
+        'status' => WorkflowActionEnum::PENDING->value,
+    ]);
+    WorkflowAction::factory()->create([
+        'actionable_type' => $notAssignedShortLeave->getMorphClass(),
+        'actionable_id' => $notAssignedShortLeave->id,
+        'actor_id' => Employee::factory()->create()->id,
+        'action' => WorkflowActionEnum::PENDING->value,
+    ]);
     ShortLeaveRequest::factory()
         ->withPendingWorkflowAction()
         ->create([

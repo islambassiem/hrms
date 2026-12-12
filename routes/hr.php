@@ -16,6 +16,10 @@ use App\Http\Controllers\HR\LeaveAttachmentController;
 use App\Http\Controllers\HR\LeaveBulkDecisionController;
 use App\Http\Controllers\HR\LeaveController;
 use App\Http\Controllers\HR\LeaveDecisionController;
+use App\Http\Controllers\HR\ShortLeaveAttachmentController;
+use App\Http\Controllers\HR\ShortLeaveBulkDecisionController;
+use App\Http\Controllers\HR\ShortLeaveController;
+use App\Http\Controllers\HR\ShortLeaveDecisionController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('hr')
@@ -29,6 +33,15 @@ Route::prefix('hr')
         Route::get('/leaves/{leave}', [LeaveController::class, 'show'])->name('leaves.show');
         Route::get('/leaves/{leave}/attachments/{media}/download', [LeaveAttachmentController::class, 'show'])
             ->name('leaves.attachments.download');
+        Route::get('/short-leaves', [ShortLeaveController::class, 'index'])->name('short-leaves.index');
+        Route::patch('/short-leaves/decisions/bulk', ShortLeaveBulkDecisionController::class)
+            ->name('short-leaves.bulk-decision');
+        Route::patch('/short-leaves/{shortLeave}/decision', ShortLeaveDecisionController::class)
+            ->name('short-leaves.decision');
+        Route::get('/short-leaves/{shortLeave}', [ShortLeaveController::class, 'show'])
+            ->name('short-leaves.show');
+        Route::get('/short-leaves/{shortLeave}/attachments/{media}/download', [ShortLeaveAttachmentController::class, 'show'])
+            ->name('short-leaves.attachments.download');
         Route::get('/employees', [EmployeeController::class, 'index'])
             ->name('employees.index');
         Route::get('/employees/create', [EmployeeOnboardingController::class, 'create'])

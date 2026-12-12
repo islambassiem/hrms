@@ -6,6 +6,7 @@ export type * from './hr-employee';
 export type * from './hr-employee-edit';
 export type * from './hr-employee-onboarding';
 export type * from './hr-leave';
+export type * from './hr-short-leave';
 export type * from './leave';
 export type * from './navigation';
 export type * from './qualification';
