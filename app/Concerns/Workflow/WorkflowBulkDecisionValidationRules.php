@@ -14,8 +14,6 @@ trait WorkflowBulkDecisionValidationRules
     public function baseRules(): array
     {
         return [
-            'leave_ids' => ['required', 'array', 'min:1', 'max:100'],
-            'leave_ids.*' => ['required', 'integer', 'distinct', Rule::exists('leave_requests', 'id')],
             'action' => [
                 'required',
                 Rule::in([
@@ -37,5 +35,16 @@ trait WorkflowBulkDecisionValidationRules
     public function updateRules(WorkflowAction $workflowAction): array
     {
         return $this->baseRules();
+    }
+
+    /**
+     * @return array<string, array<mixed>|string>
+     */
+    protected function requestIdsRules(string $field, string $table): array
+    {
+        return [
+            $field => ['required', 'array', 'min:1', 'max:100'],
+            $field.'.*' => ['required', 'integer', 'distinct', Rule::exists($table, 'id')],
+        ];
     }
 }
