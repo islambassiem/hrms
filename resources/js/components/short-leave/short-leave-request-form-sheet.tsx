@@ -41,6 +41,7 @@ type ShortLeaveRequestFormSheetProps = {
 };
 
 type ShortLeaveRequestFormData = {
+    attachments: File | null;
     short_leave_date: string;
     short_leave_from: string;
     short_leave_to: string;
@@ -57,6 +58,7 @@ export function ShortLeaveRequestFormSheet({
     const [isConfirmationOpen, setIsConfirmationOpen] = useState(false);
     const isEditing = shortLeave !== null;
     const form = useForm<ShortLeaveRequestFormData>({
+        attachments: null,
         short_leave_date: shortLeave?.shortLeaveDate ?? '',
         short_leave_from: shortLeave?.shortLeaveFrom ?? '',
         short_leave_to: shortLeave?.shortLeaveTo ?? '',
@@ -235,6 +237,34 @@ export function ShortLeaveRequestFormSheet({
                                 />
                             </div>
                         </div>
+
+                        {!isEditing ? (
+                            <div className="space-y-2">
+                                <Label htmlFor="short-leave-request-attachments">
+                                    {t('Attachments')}
+                                </Label>
+                                <Input
+                                    id="short-leave-request-attachments"
+                                    type="file"
+                                    accept=".pdf,.png,.jpeg,.jpg"
+                                    aria-invalid={Boolean(
+                                        form.errors.attachments,
+                                    )}
+                                    onChange={(event) =>
+                                        form.setData(
+                                            'attachments',
+                                            event.target.files?.[0] ?? null,
+                                        )
+                                    }
+                                />
+                                <p className="text-muted-foreground text-xs">
+                                    {t(
+                                        'Optional PDF, PNG, JPEG, or JPG up to 3 MB.',
+                                    )}
+                                </p>
+                                <InputError message={form.errors.attachments} />
+                            </div>
+                        ) : null}
                     </form>
 
                     <SheetFooter>

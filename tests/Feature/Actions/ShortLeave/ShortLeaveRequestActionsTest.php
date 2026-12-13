@@ -14,6 +14,8 @@ use App\Models\ShortLeave\ShortLeaveRequest;
 use App\Models\User;
 use App\Models\Workflow\WorkflowStep;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
 
@@ -97,4 +99,24 @@ it('sets audit fields when authenticated user creates and updates a short leave 
     );
 
     expect($updated->updated_by)->toBe($user->id);
+});
+
+it('stores an optional Short Leave attachment after the request is created', function (): void {
+    Storage::fake('public');
+    $employee = Employee::factory()->create();
+    $type = shortLeaveTypeWithWorkflowStep();
+
+    $request = (new ShortLeaveRequestCreateAction)->handle(
+        new ShortLeaveRequestData(
+            $employee->id,
+            $type->id,
+            CarbonImmutable::parse('2026-10-01'),
+            '09:00:00',
+            '11:00:00',
+        ),
+        UploadedFile::fake()->create('short-leave.pdf', 10, 'application/pdf'),
+    );
+
+    expect($request->getMedia())->toHaveCount(1)
+        ->and($request->getFirstMedia()?->file_name)->toBe('short-leave.pdf');
 });

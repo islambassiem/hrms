@@ -86,6 +86,7 @@ final class ShortLeaveController
 
         resolve(ShortLeaveRequestCreateAction::class)->handle(
             ShortLeaveRequestData::from($request->validated()),
+            $request->file('attachments'),
         );
 
         Inertia::flash('toast', [

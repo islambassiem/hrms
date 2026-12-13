@@ -12,9 +12,9 @@ final class WorkflowBulkDecisionData extends Data
 {
     use WorkflowBulkDecisionValidationRules;
 
-    /** @param list<int> $leave_ids */
+    /** @param list<int> $requestIds */
     public function __construct(
-        public array $leave_ids,
+        public array $requestIds,
         public WorkflowActionEnum $action,
         public ?string $comment = null,
     ) {}

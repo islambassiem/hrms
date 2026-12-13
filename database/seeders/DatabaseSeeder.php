@@ -43,9 +43,9 @@ class DatabaseSeeder extends Seeder
             QualificationIncludedSpecializationSeeder::class,
             JobTitleSeeder::class,
             ManagerialRoleSeeder::class,
+            WorkflowSeeder::class,
             ShortLeaveTypeSeeder::class,
             LeaveTypeSeeder::class,
-            WorkflowSeeder::class,
             OrganizationSeeder::class,
 
             // Data tables
@@ -67,7 +67,6 @@ class DatabaseSeeder extends Seeder
             PayrollRunSeeder::class,
             PayrollPayslipSeeder::class,
             WorkflowStepSeeder::class,
-            WorkflowActionSeeder::class,
             PayslipEarningSeeder::class,
             PayslipDeductionSeeder::class,
             LeaveRequestSeeder::class,

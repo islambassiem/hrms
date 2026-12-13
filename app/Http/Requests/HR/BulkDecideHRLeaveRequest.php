@@ -23,6 +23,9 @@ final class BulkDecideHRLeaveRequest extends FormRequest
     /** @return array<string, array<mixed>|string> */
     public function rules(): array
     {
-        return $this->createRules();
+        return [
+            ...$this->createRules(),
+            ...$this->requestIdsRules('leave_ids', 'leave_requests'),
+        ];
     }
 }

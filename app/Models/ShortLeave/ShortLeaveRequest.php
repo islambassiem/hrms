@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
 #[Fillable([
     'employee_id',
@@ -25,11 +27,12 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
     'created_by',
     'updated_by',
 ])]
-final class ShortLeaveRequest extends Model
+final class ShortLeaveRequest extends Model implements HasMedia
 {
     /** @use HasFactory<ShortLeaveRequestFactory> */
     use HasFactory;
 
+    use InteractsWithMedia;
     use UserStamp;
 
     /**

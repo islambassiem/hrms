@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Models\Lookup\LeaveType;
+use App\Models\Lookup\Workflow;
 use Illuminate\Database\Seeder;
 
 class LeaveTypeSeeder extends Seeder
@@ -14,6 +15,13 @@ class LeaveTypeSeeder extends Seeder
      */
     public function run(): void
     {
-        LeaveType::factory(5)->create();
+        /** @var Workflow $workflow */
+        $workflow = Workflow::query()
+            ->where('code', WorkflowSeeder::LEAVE_APPROVAL_CODE)
+            ->firstOrFail();
+
+        LeaveType::factory(5)->create([
+            'workflow_id' => $workflow->id,
+        ]);
     }
 }

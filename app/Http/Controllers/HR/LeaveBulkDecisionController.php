@@ -34,7 +34,7 @@ final class LeaveBulkDecisionController
         );
         /** @var list<LeaveRequest> $leaves */
         $leaves = LeaveRequest::query()
-            ->whereIn('id', $data->leave_ids)
+            ->whereIn('id', $data->requestIds)
             ->get()
             ->all();
         $result = $workflowBulkDecision->handle($leaves, $data, $user);
