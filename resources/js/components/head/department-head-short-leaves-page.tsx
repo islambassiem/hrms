@@ -1,11 +1,15 @@
 import { router } from '@inertiajs/react';
-import { CalendarDays, Filter, TriangleAlert } from 'lucide-react';
+import { CalendarDays, Check, Filter, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatHeadDate } from '@/components/head/head-page-formatters';
 import { HeadRequestPagination } from '@/components/head/head-request-pagination';
 import { HeadRequestStatusBadge } from '@/components/head/head-request-status-badge';
+import {
+    DepartmentHeadShortLeaveDecisionDialog,
+    type DepartmentHeadShortLeaveDecision,
+} from '@/components/head/department-head-short-leave-decision-dialog';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -59,6 +63,8 @@ export function DepartmentHeadShortLeavesPage({
         fromDate: filters.fromDate ?? '',
         toDate: filters.toDate ?? '',
     });
+    const [decision, setDecision] =
+        useState<DepartmentHeadShortLeaveDecision | null>(null);
     const hasFilters = Object.values(values).some(Boolean);
 
     const applyFilters = (event: FormEvent<HTMLFormElement>) => {
@@ -105,21 +111,6 @@ export function DepartmentHeadShortLeavesPage({
                     {t('Short Leave requests from your active direct reports.')}
                 </p>
             </header>
-
-            <div
-                role="note"
-                className="border-warning/30 bg-warning/10 text-foreground flex items-start gap-3 rounded-lg border p-4"
-            >
-                <TriangleAlert
-                    className="text-warning mt-0.5 size-4 shrink-0"
-                    aria-hidden="true"
-                />
-                <p className="text-sm">
-                    {t(
-                        'Department Head review actions are unavailable until the approval workflow is connected.',
-                    )}
-                </p>
-            </div>
 
             <Card className="border-border/80 bg-sidebar shadow-xs">
                 <CardHeader>
@@ -368,6 +359,45 @@ export function DepartmentHeadShortLeavesPage({
                                             locale={i18n.language}
                                         />
                                     </dl>
+                                    {request.canDecide ? (
+                                        <div className="flex flex-wrap gap-2 border-t pt-4">
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                onClick={() =>
+                                                    setDecision({
+                                                        shortLeaveId:
+                                                            request.id,
+                                                        action: 'approved',
+                                                    })
+                                                }
+                                            >
+                                                <Check
+                                                    className="size-4"
+                                                    aria-hidden="true"
+                                                />
+                                                {t('Approve')}
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="destructive"
+                                                onClick={() =>
+                                                    setDecision({
+                                                        shortLeaveId:
+                                                            request.id,
+                                                        action: 'rejected',
+                                                    })
+                                                }
+                                            >
+                                                <X
+                                                    className="size-4"
+                                                    aria-hidden="true"
+                                                />
+                                                {t('Reject')}
+                                            </Button>
+                                        </div>
+                                    ) : null}
                                 </li>
                             ))}
                         </ul>
@@ -396,6 +426,14 @@ export function DepartmentHeadShortLeavesPage({
                     />
                 </CardContent>
             </Card>
+
+            {decision ? (
+                <DepartmentHeadShortLeaveDecisionDialog
+                    key={`${decision.shortLeaveId}-${decision.action}`}
+                    decision={decision}
+                    onClose={() => setDecision(null)}
+                />
+            ) : null}
         </main>
     );
 }

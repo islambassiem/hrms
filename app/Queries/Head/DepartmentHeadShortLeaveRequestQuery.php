@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Queries\Head;
 
 use App\Data\Head\DepartmentHeadShortLeaveFiltersData;
+use App\Enums\WorkflowActionEnum;
 use App\Models\Employee\Employee;
 use App\Models\Lookup\ShortLeaveType;
 use App\Models\ShortLeave\ShortLeaveRequest;
@@ -21,10 +22,21 @@ final class DepartmentHeadShortLeaveRequestQuery
         DepartmentHeadShortLeaveFiltersData $filters,
     ): Builder {
         return ShortLeaveRequest::query()
-            ->with(['employee', 'shortLeaveType'])
-            ->whereHas('employee', fn (Builder $query): Builder => $query
-                ->where('head_id', $departmentHead->id)
-                ->where('is_active', true))
+            ->with([
+                'employee',
+                'shortLeaveType',
+                'workflowActions.workflowStep',
+                'workflowActions.role',
+            ])
+            ->where(function (Builder $query) use ($departmentHead): void {
+                $query
+                    ->whereHas('employee', fn (Builder $employee): Builder => $employee
+                        ->where('head_id', $departmentHead->id)
+                        ->where('is_active', true))
+                    ->orWhereHas('workflowActions', fn (Builder $workflowAction): Builder => $workflowAction
+                        ->where('actor_id', $departmentHead->id)
+                        ->where('action', WorkflowActionEnum::PENDING->value));
+            })
             ->when(
                 $filters->employeeId,
                 fn (Builder $query, int $employeeId): Builder => $query->where('employee_id', $employeeId),

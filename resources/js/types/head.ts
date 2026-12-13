@@ -97,6 +97,7 @@ export type HeadShortLeaveRequest = {
     to: string;
     status: HeadRequestStatus;
     submittedDate: string;
+    canDecide: boolean;
 };
 
 export type HeadLeaveFilters = {

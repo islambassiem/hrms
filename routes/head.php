@@ -7,6 +7,7 @@ use App\Http\Controllers\Head\DashboardController;
 use App\Http\Controllers\Head\EmployeeController;
 use App\Http\Controllers\Head\LeaveController;
 use App\Http\Controllers\Head\ShortLeaveController;
+use App\Http\Controllers\Head\ShortLeaveDecisionController;
 use App\Http\Middleware\EnsureDepartmentHead;
 use Illuminate\Support\Facades\Route;
 
@@ -24,4 +25,6 @@ Route::prefix('head')
             ->name('employees.show');
         Route::get('/leaves', [LeaveController::class, 'index'])->name('leaves.index');
         Route::get('/short-leaves', [ShortLeaveController::class, 'index'])->name('short-leaves.index');
+        Route::patch('/short-leaves/{shortLeave}/decision', ShortLeaveDecisionController::class)
+            ->name('short-leaves.decision');
     });

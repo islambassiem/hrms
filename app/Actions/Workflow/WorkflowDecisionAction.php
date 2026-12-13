@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Workflow;
 
 use App\Concerns\Workflow\WorkflowDecisionValidationRules;
+use App\Data\Workflow\WorkflowDecisionConstraint;
 use App\Data\Workflow\WorkflowDecisionData;
 use App\Enums\WorkflowActionEnum;
 use App\Models\Employee\Employee;
@@ -30,10 +31,11 @@ final class WorkflowDecisionAction
         LeaveRequest|ShortLeaveRequest $request,
         WorkflowDecisionData $data,
         User $user,
+        ?WorkflowDecisionConstraint $constraint = null,
     ): WorkflowAction {
         Validator::make($data->toArray(), $this->createRules())->validate();
 
-        return DB::transaction(function () use ($request, $data, $user): WorkflowAction {
+        return DB::transaction(function () use ($request, $data, $user, $constraint): WorkflowAction {
             $request = $this->lockedRequest($request);
 
             if ($request->status !== WorkflowActionEnum::PENDING->value) {
@@ -50,6 +52,7 @@ final class WorkflowDecisionAction
                 ]);
             }
 
+            $this->authorizeConstraint($workflowAction, $constraint);
             $this->authorizeActor($workflowAction, $user);
 
             $workflowAction->update([
@@ -98,6 +101,22 @@ final class WorkflowDecisionAction
 
         return $workflowAction instanceof WorkflowAction
             && $this->userCanDecide($workflowAction, $user);
+    }
+
+    /**
+     * @throws ValidationException
+     */
+    private function authorizeConstraint(
+        WorkflowAction $workflowAction,
+        ?WorkflowDecisionConstraint $constraint,
+    ): void {
+        if ($constraint === null || $constraint->matches($workflowAction)) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'action' => __('This workflow action is not available in this workspace.'),
+        ]);
     }
 
     private function lockedRequest(LeaveRequest|ShortLeaveRequest $request): LeaveRequest|ShortLeaveRequest
