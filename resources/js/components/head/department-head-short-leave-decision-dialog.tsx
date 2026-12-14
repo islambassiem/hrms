@@ -73,7 +73,7 @@ export function DepartmentHeadShortLeaveDecisionDialog({
                     </DialogTitle>
                     <DialogDescription>
                         {t(
-                            'This updates only the next eligible workflow step. A rejection ends the remaining approval process.',
+                            'Your decision will be recorded. Rejecting this request ends the approval process.',
                         )}
                     </DialogDescription>
                 </DialogHeader>

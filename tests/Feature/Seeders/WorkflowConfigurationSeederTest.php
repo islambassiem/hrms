@@ -26,6 +26,7 @@ test('the development seed configuration maps Leave and Short Leave types to sep
     $hrRole = Role::findOrCreate(RoleEnum::HR_PERSONNEL->value, 'web');
 
     seedWorkflowConfiguration();
+    resolve(ShortLeaveTypeSeeder::class)->run();
 
     $leaveWorkflow = Workflow::query()
         ->where('code', WorkflowSeeder::LEAVE_APPROVAL_CODE)
@@ -39,6 +40,29 @@ test('the development seed configuration maps Leave and Short Leave types to sep
         ->and(LeaveType::query()->where('workflow_id', $leaveWorkflow->id)->count())->toBe(5)
         ->and(ShortLeaveType::query()->count())->toBe(3)
         ->and(ShortLeaveType::query()->where('workflow_id', $shortLeaveWorkflow->id)->count())->toBe(3)
+        ->and(ShortLeaveType::query()->orderBy('sort_order')->get(['name_en', 'code', 'workflow_id'])->map(
+            fn (ShortLeaveType $shortLeaveType): array => [
+                'name_en' => $shortLeaveType->name_en,
+                'code' => $shortLeaveType->code,
+                'workflow_id' => $shortLeaveType->workflow_id,
+            ],
+        )->all())->toBe([
+            [
+                'name_en' => 'Personal / Urgent Errand',
+                'code' => 'personal_urgent_errand',
+                'workflow_id' => $shortLeaveWorkflow->id,
+            ],
+            [
+                'name_en' => 'Medical Appointment',
+                'code' => 'medical_appointment',
+                'workflow_id' => $shortLeaveWorkflow->id,
+            ],
+            [
+                'name_en' => 'Official Appointment',
+                'code' => 'official_appointment',
+                'workflow_id' => $shortLeaveWorkflow->id,
+            ],
+        ])
         ->and(WorkflowStep::query()->where('workflow_id', $leaveWorkflow->id)->count())->toBe(2)
         ->and(WorkflowStep::query()->where('workflow_id', $shortLeaveWorkflow->id)->count())->toBe(2)
         ->and(WorkflowStep::query()->where('workflow_id', $shortLeaveWorkflow->id)->orderBy('step_order')->pluck('role_id')->all())

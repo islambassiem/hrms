@@ -1,13 +1,18 @@
 <?php
 
 use App\Enums\PermissionEnum;
+use App\Enums\RoleEnum;
 use App\Enums\WorkflowActionEnum;
 use App\Models\Employee\Employee;
 use App\Models\Leave\LeaveRequest;
 use App\Models\Lookup\LeaveType;
+use App\Models\Lookup\Workflow;
 use App\Models\User;
+use App\Models\Workflow\WorkflowAction;
+use App\Models\Workflow\WorkflowStep;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 beforeEach(function (): void {
     $this->withoutVite();
@@ -78,6 +83,7 @@ test('department heads see only active direct reports and can filter Leave reque
             ->has('leaveRequests.data', 3)
             ->where('leaveRequests.data.0.id', $newerRequest->id)
             ->where('leaveRequests.data.2.id', $olderRequest->id)
+            ->where('leaveRequests.data.0.leaveType.label', $leaveType->name)
             ->where('employees.0.id', $subordinate->id)
             ->missing('employees.1')
             ->where('statuses', ['pending', 'approved', 'rejected', 'cancelled']),
@@ -195,4 +201,57 @@ test('department head Regular Leave filters reject an inverted date range', func
             'end_date' => '2026-11-01',
         ]))
         ->assertSessionHasErrors('end_date');
+});
+
+test('a reassigned employee Leave request remains actionable only for the Head assigned when it was submitted', function (): void {
+    $departmentHeadRole = Role::findOrCreate(RoleEnum::DEPARTMENT_HEAD->value, 'web');
+    $originalHead = Employee::factory()->create(['is_active' => true]);
+    $newHead = Employee::factory()->create(['is_active' => true]);
+    $requester = Employee::factory()->create([
+        'head_id' => $originalHead->id,
+        'is_active' => true,
+    ]);
+    $leave = LeaveRequest::factory()->create([
+        'employee_id' => $requester->id,
+        'status' => WorkflowActionEnum::PENDING->value,
+    ]);
+    $workflow = Workflow::factory()->create();
+    $step = WorkflowStep::factory()->create([
+        'workflow_id' => $workflow->id,
+        'role_id' => $departmentHeadRole->id,
+        'step_order' => 1,
+    ]);
+    WorkflowAction::factory()->create([
+        'workflow_step_id' => $step->id,
+        'actionable_type' => $leave->getMorphClass(),
+        'actionable_id' => $leave->id,
+        'actor_id' => $originalHead->id,
+        'role_id' => $departmentHeadRole->id,
+        'action' => WorkflowActionEnum::PENDING->value,
+    ]);
+    $requester->update(['head_id' => $newHead->id]);
+
+    $originalHeadUser = User::query()->findOrFail($originalHead->user_id);
+    $originalHeadUser->givePermissionTo(Permission::findOrCreate(PermissionEnum::HEAD_PAGE->value, 'web'));
+    $originalHeadUser->assignRole($departmentHeadRole);
+
+    $this->actingAs($originalHeadUser)
+        ->get(route('head.leaves.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('leaveRequests.data.0.id', $leave->id)
+            ->where('leaveRequests.data.0.canDecide', true),
+        );
+
+    $newHeadUser = User::query()->findOrFail($newHead->user_id);
+    $newHeadUser->givePermissionTo(Permission::findOrCreate(PermissionEnum::HEAD_PAGE->value, 'web'));
+    $newHeadUser->assignRole($departmentHeadRole);
+
+    $this->actingAs($newHeadUser)
+        ->get(route('head.leaves.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('leaveRequests.data.0.id', $leave->id)
+            ->where('leaveRequests.data.0.canDecide', false),
+        );
 });
