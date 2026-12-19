@@ -1,12 +1,5 @@
 import { Link, router, useForm } from '@inertiajs/react';
-import {
-    CalendarDays,
-    Check,
-    Eye,
-    Filter,
-    TriangleAlert,
-    X,
-} from 'lucide-react';
+import { CalendarDays, Check, Eye, Filter, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -206,21 +199,6 @@ export function HRLeaveRequestIndexPage({
                     </div>
                 </div>
             ) : null}
-
-            <div
-                role="note"
-                className="border-warning/30 bg-warning/10 text-foreground flex items-start gap-3 rounded-lg border p-4"
-            >
-                <TriangleAlert
-                    className="text-warning mt-0.5 size-4 shrink-0"
-                    aria-hidden="true"
-                />
-                <p className="text-sm">
-                    {t(
-                        'Only requests with a server-confirmed eligible workflow step can be selected for a decision.',
-                    )}
-                </p>
-            </div>
 
             <Card className="border-border/80 bg-sidebar shadow-xs">
                 <CardHeader>

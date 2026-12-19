@@ -1,17 +1,21 @@
 <?php
 
 use App\Enums\PermissionEnum;
+use App\Enums\RoleEnum;
 use App\Enums\WorkflowActionEnum;
 use App\Models\Employee\Employee;
 use App\Models\Leave\LeaveRequest;
 use App\Models\Lookup\Gender;
 use App\Models\Lookup\LeaveType;
 use App\Models\Lookup\ShortLeaveType;
+use App\Models\Lookup\Workflow;
 use App\Models\ShortLeave\ShortLeaveRequest;
 use App\Models\User;
 use App\Models\Workflow\WorkflowAction;
+use App\Models\Workflow\WorkflowStep;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 test('guests are redirected from the Department Head dashboard', function (): void {
     $this->get(route('head.dashboard'))
@@ -57,29 +61,40 @@ test('department heads receive active direct subordinate summaries', function ()
     ]);
     $unrelatedEmployee = Employee::factory()->create(['is_active' => true]);
 
+    $departmentHeadRole = Role::findOrCreate(RoleEnum::DEPARTMENT_HEAD->value, 'web');
+    $leaveWorkflow = Workflow::factory()->create();
+    $leaveStep = WorkflowStep::factory()->create([
+        'workflow_id' => $leaveWorkflow->id,
+        'role_id' => $departmentHeadRole->id,
+        'step_order' => 1,
+    ]);
     $leaveType = LeaveType::factory()->create();
-    LeaveRequest::factory()
-        ->withPendingWorkflowAction()
-        ->create([
-            'employee_id' => $maleSubordinate->id,
-            'leave_type_id' => $leaveType->id,
-            'status' => WorkflowActionEnum::PENDING->value,
-        ]);
-
-    LeaveRequest::factory()
-        ->withPendingWorkflowAction()
-        ->create([
-            'employee_id' => $inactiveSubordinate->id,
-            'leave_type_id' => $leaveType->id,
-            'status' => WorkflowActionEnum::PENDING->value,
-        ]);
-    LeaveRequest::factory()
-        ->withPendingWorkflowAction()
-        ->create([
-            'employee_id' => $unrelatedEmployee->id,
-            'leave_type_id' => $leaveType->id,
-            'status' => WorkflowActionEnum::PENDING->value,
-        ]);
+    $actionableRegularLeave = LeaveRequest::factory()->create([
+        'employee_id' => $maleSubordinate->id,
+        'leave_type_id' => $leaveType->id,
+        'status' => WorkflowActionEnum::PENDING->value,
+    ]);
+    WorkflowAction::factory()->create([
+        'workflow_step_id' => $leaveStep->id,
+        'actionable_type' => $actionableRegularLeave->getMorphClass(),
+        'actionable_id' => $actionableRegularLeave->id,
+        'actor_id' => $departmentHead->id,
+        'role_id' => $departmentHeadRole->id,
+        'action' => WorkflowActionEnum::PENDING->value,
+    ]);
+    $notAssignedRegularLeave = LeaveRequest::factory()->create([
+        'employee_id' => $femaleSubordinate->id,
+        'leave_type_id' => $leaveType->id,
+        'status' => WorkflowActionEnum::PENDING->value,
+    ]);
+    WorkflowAction::factory()->create([
+        'workflow_step_id' => $leaveStep->id,
+        'actionable_type' => $notAssignedRegularLeave->getMorphClass(),
+        'actionable_id' => $notAssignedRegularLeave->id,
+        'actor_id' => Employee::factory()->create()->id,
+        'role_id' => $departmentHeadRole->id,
+        'action' => WorkflowActionEnum::PENDING->value,
+    ]);
 
     $today = today();
     LeaveRequest::factory(2)
@@ -133,6 +148,7 @@ test('department heads receive active direct subordinate summaries', function ()
         ]);
     $user = User::query()->findOrFail($departmentHead->user_id);
     $user->givePermissionTo(Permission::findOrCreate(PermissionEnum::HEAD_PAGE->value, 'web'));
+    $user->assignRole($departmentHeadRole);
 
     $this->actingAs($user)
         ->get(route('head.dashboard'))

@@ -164,7 +164,7 @@ function ShortLeaveContent({
                 {!onRequestShortLeave ? (
                     <p className="text-muted-foreground text-sm">
                         {t(
-                            'The Short Leave application layout is awaiting policy and workflow confirmation.',
+                            'Short Leave is currently unavailable. Please contact HR.',
                         )}
                     </p>
                 ) : null}

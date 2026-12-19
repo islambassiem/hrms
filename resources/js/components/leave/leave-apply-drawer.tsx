@@ -241,7 +241,7 @@ export function LeaveApplyDrawer({
                     <SheetTitle>{t('Apply for Leave')}</SheetTitle>
                     <p className="text-muted-foreground text-sm">
                         {t(
-                            'Leave policies, validation, attachments, and submission will be enforced by the connected server workflow.',
+                            'Your request will be reviewed according to company policy.',
                         )}
                     </p>
                 </SheetHeader>

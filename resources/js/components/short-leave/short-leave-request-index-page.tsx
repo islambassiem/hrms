@@ -370,7 +370,7 @@ function EmptyShortLeaveRequests({
                 ) : (
                     <p className="text-muted-foreground text-sm" role="status">
                         {t(
-                            'Short Leave requests are unavailable until a Short Leave type is available.',
+                            'Short Leave is currently unavailable. Please contact HR.',
                         )}
                     </p>
                 )}

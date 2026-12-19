@@ -153,10 +153,10 @@ export function HRLeaveRequestDetailsPage({
 
             <Card className="border-border/80 bg-sidebar shadow-xs">
                 <CardHeader>
-                    <CardTitle>{t('Workflow history')}</CardTitle>
+                    <CardTitle>{t('Approval history')}</CardTitle>
                     <CardDescription>
                         {t(
-                            'Review the configured approval steps for this Leave request.',
+                            'Review the approval activity for this Leave request.',
                         )}
                     </CardDescription>
                 </CardHeader>
@@ -203,7 +203,7 @@ export function HRLeaveRequestDetailsPage({
                     ) : (
                         <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
                             {t(
-                                'No workflow actions are available for this Leave request.',
+                                'No approval activity is available for this Leave request.',
                             )}
                         </p>
                     )}
@@ -215,9 +215,7 @@ export function HRLeaveRequestDetailsPage({
                     <CardHeader>
                         <CardTitle>{t('Decision')}</CardTitle>
                         <CardDescription>
-                            {t(
-                                'Decide the next eligible workflow step for this Leave request.',
-                            )}
+                            {t('You can approve or reject this request.')}
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="flex flex-wrap gap-3">
@@ -319,7 +317,7 @@ export function HRLeaveRequestDetailsPage({
                         </DialogTitle>
                         <DialogDescription>
                             {t(
-                                'This updates only the next eligible workflow step. A rejection ends the remaining approval process.',
+                                'Your decision will be recorded. Rejecting this request ends the approval process.',
                             )}
                         </DialogDescription>
                     </DialogHeader>

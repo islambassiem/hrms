@@ -66,10 +66,12 @@ final readonly class DepartmentHeadDashboardQuery
     private function pendingRegularLeaveCount(): int
     {
         return LeaveRequest::query()
-            ->whereIn('employee_id', $this->subordinateIds())
+            ->where('status', WorkflowActionEnum::PENDING->value)
             ->whereHas(
                 'workflowActions',
-                fn ($query) => $query->where('status', WorkflowActionEnum::PENDING->value))
+                fn ($query) => $query
+                    ->where('actor_id', $this->departmentHead->id)
+                    ->where('action', WorkflowActionEnum::PENDING->value))
             ->count();
     }
 

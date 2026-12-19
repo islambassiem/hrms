@@ -1,11 +1,15 @@
 import { router } from '@inertiajs/react';
-import { CalendarRange, Filter, TriangleAlert } from 'lucide-react';
+import { CalendarRange, Check, Filter, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { HeadRequestPagination } from '@/components/head/head-request-pagination';
 import { HeadRequestStatusBadge } from '@/components/head/head-request-status-badge';
 import { formatHeadDate } from '@/components/head/head-page-formatters';
+import {
+    DepartmentHeadLeaveDecisionDialog,
+    type DepartmentHeadLeaveDecision,
+} from '@/components/head/department-head-leave-decision-dialog';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -57,6 +61,8 @@ export function DepartmentHeadLeavesPage({
         startDate: filters.startDate ?? '',
         endDate: filters.endDate ?? '',
     });
+    const [decision, setDecision] =
+        useState<DepartmentHeadLeaveDecision | null>(null);
     const hasFilters = Object.values(values).some(Boolean);
 
     const applyFilters = (event: FormEvent<HTMLFormElement>) => {
@@ -103,21 +109,6 @@ export function DepartmentHeadLeavesPage({
                     )}
                 </p>
             </header>
-
-            <div
-                role="note"
-                className="border-warning/30 bg-warning/10 text-foreground flex items-start gap-3 rounded-lg border p-4"
-            >
-                <TriangleAlert
-                    className="text-warning mt-0.5 size-4 shrink-0"
-                    aria-hidden="true"
-                />
-                <p className="text-sm">
-                    {t(
-                        'Department Head review actions are unavailable until the approval workflow is connected.',
-                    )}
-                </p>
-            </div>
 
             <Card className="border-border/80 bg-sidebar shadow-xs">
                 <CardHeader>
@@ -371,6 +362,43 @@ export function DepartmentHeadLeavesPage({
                                             {request.reason}
                                         </p>
                                     ) : null}
+                                    {request.canDecide ? (
+                                        <div className="flex flex-wrap gap-2 border-t pt-4">
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                onClick={() =>
+                                                    setDecision({
+                                                        leaveId: request.id,
+                                                        action: 'approved',
+                                                    })
+                                                }
+                                            >
+                                                <Check
+                                                    className="size-4"
+                                                    aria-hidden="true"
+                                                />
+                                                {t('Approve')}
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="destructive"
+                                                onClick={() =>
+                                                    setDecision({
+                                                        leaveId: request.id,
+                                                        action: 'rejected',
+                                                    })
+                                                }
+                                            >
+                                                <X
+                                                    className="size-4"
+                                                    aria-hidden="true"
+                                                />
+                                                {t('Reject')}
+                                            </Button>
+                                        </div>
+                                    ) : null}
                                 </li>
                             ))}
                         </ul>
@@ -399,6 +427,14 @@ export function DepartmentHeadLeavesPage({
                     />
                 </CardContent>
             </Card>
+
+            {decision ? (
+                <DepartmentHeadLeaveDecisionDialog
+                    key={`${decision.leaveId}-${decision.action}`}
+                    decision={decision}
+                    onClose={() => setDecision(null)}
+                />
+            ) : null}
         </main>
     );
 }

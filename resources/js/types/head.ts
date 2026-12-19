@@ -86,6 +86,7 @@ export type HeadLeaveRequest = {
     status: HeadRequestStatus;
     submittedDate: string;
     reason: string | null;
+    canDecide: boolean;
 };
 
 export type HeadShortLeaveRequest = {
